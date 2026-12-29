@@ -28,7 +28,7 @@ header,.top{display:flex;align-items:center;min-height:52px;padding:4px 16px;fon
 .c0{background:#ffd23f}.c1{background:#67bdea}.c2{background:#a897f0}.c3{background:#ff9274}.c4{background:#7fd1a5}
 .stats{display:flex;flex-wrap:wrap;gap:4px 28px;padding:18px 0 20px}.stats b{font-size:26px;margin-right:6px}
 </style>
-<header>Card binder<a class="btn b" href="#find" style="margin-left:auto">Find and filter</a></header>
+<header>Card binder<a class="btn b" href="#scan" style="margin-left:auto;margin-right:8px">Scan</a><a class="btn b" href="#find">Find</a></header>
 <div id="note" role="status" hidden></div>
 <main id="v"><div class="w" style="padding-top:30px"><h1>Opening your binder</h1><p class="s" id="load">Loading the card list</p></div></main>
 <style>
@@ -54,6 +54,8 @@ dialog{border:0;border-radius:16px 16px 0 0;margin:auto auto 0;width:100%;max-wi
 .flt{border:1.5px solid var(--line);border-radius:12px;padding:0 12px}.flt summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:500;list-style:none}.flt summary::-webkit-details-marker{display:none}.flt summary::after{content:"";width:9px;height:9px;border:solid;border-width:0 2px 2px 0;rotate:45deg;margin:-5px 4px 0}.flt[open] summary::after{rotate:225deg;margin-top:5px}.flt summary span{margin-left:auto;font-size:14px;color:var(--soft);font-weight:400}
 .fb{display:grid;gap:14px;padding:4px 0 14px}.fb h3{font-size:15px;font-weight:500;margin-bottom:6px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;min-width:44px;padding:0 11px;border-radius:10px;background:var(--pocket);font-size:15px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:500}.chips i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.sel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sel label{font-size:14px;color:var(--soft)}.sel select{color:var(--ink)}@media(min-width:700px){.sel{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .t .n b{float:right;font-size:13px;font-weight:700;margin-right:-14px}.t.w1 .n b{margin-right:0}
+.cam{position:relative;aspect-ratio:4/3;max-height:52dvh;width:100%;border-radius:14px;overflow:hidden;background:#1b1722;color:#fff;display:grid;place-items:center}.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;scale:2}.cam .box{position:absolute;left:12%;top:36%;width:76%;height:28%;border:3px solid var(--have);border-radius:10px;box-shadow:0 0 0 999px #0b091280}.cam .btn{position:relative;background:var(--have);color:var(--on)}
+.found{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px 0}.found img{width:96px;aspect-ratio:245/337;object-fit:contain}.found.np{grid-template-columns:minmax(0,1fr)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}form{display:grid;gap:12px;padding:12px 0}label{display:grid;gap:5px;font-size:15px}
 #toast{position:fixed;z-index:9;left:50%;translate:-50%;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:10px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;min-height:48px;width:max-content;max-width:calc(100vw - 32px)}#toast button{min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline}
 </style>
@@ -68,6 +70,7 @@ dialog{border:0;border-radius:16px 16px 0 0;margin:auto auto 0;width:100%;max-wi
 <dialog id="dlg" aria-label="Card details"></dialog>
 <script type="module">
 import * as store from "./store.js";
+import * as scanner from "./scan.js";
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -191,6 +194,7 @@ function results(){const l=matches(),m=F.mon&&M[F.mon];const tag=m?`<p style="ma
 const refind=keep=>{if(!keep)limit=60;$('#res').innerHTML=results();const e=$('#fsum');if(e)e.textContent=summary();paint()};
 const V_={
 find(){return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>Find cards</h1>${inp('qc','030/103, SV2a 7, 皮卡丘 or SAR','type="search" aria-label="Search cards" autocomplete="off"')}${panel()}</div><div id="res">${results()}</div></div>`},
+scan(){return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>Scan a card</h1><p class="s">Put the small print in the card's bottom-left corner inside the yellow box, for example “SV2a 007/165”. Hold the phone about 10 to 15 cm away, in good light.</p><div class="cam" id="cam"><button type="button" class="btn" data-do="camon">Start camera</button></div><p id="sst" role="status"></p><div id="sres"></div><div class="row" style="margin:0"><button type="button" class="btn b" data-do="photo">Use a photo</button><a class="btn b" href="#find">Type it instead</a></div><input type="file" id="sf" accept="image/*" hidden aria-label="Photo of a card"></div><div id="slog"></div></div>`},
 goals(){const g=goalList().filter(title),all=Object.keys(D).filter(k=>k.startsWith('s_')).flatMap(k=>Object.entries(D[k].c||{}).map(([n,r])=>({r,c:K[k.slice(2)+'~'+n]}))).filter(x=>x.c);
  const tot=all.reduce((a,x)=>a+(x.r.j||0)+(x.r.t||0),0),dif=all.filter(x=>x.r.j||x.r.t).length;
  return `<div class="w"><div class="stats"><span><b>${tot}</b>cards</span><span><b>${dif}</b>different</span><span><b>${all.filter(x=>x.r.w).length}</b>wanted</span></div>${money()&&dif?`<a class="val" href="#value">${valLine()}</a>`:''}</div>`+g.map(x=>{const t=title(x),u=units(x),d=done(u);return `<a class="goal ${tint(x)}" href="#${x}"><div class="w"><div class="r"><div><h2>${esc(t.h)}</h2><small>${esc(t.s)}</small><small style="font-weight:500">${split(u)}</small></div><b class="n">${d}<i> / ${u.length}</i></b></div><div class="map" aria-hidden="true">${u.map(p=>`<i${p.some(has)?' class="h"':''}></i>`).join('')}</div></div></a>`}).join('')+
@@ -223,7 +227,42 @@ function setView(id){const s=S[id],l=bySet[id],a=l.filter(inMain).map(c=>[c]),b=
 function monView(d){const m=M[d];return head('mon-'+d,'pokemon',m.en+' '+m.tw,m.ja+', counting each different artwork once')+`<div class="w">${controls('mon:'+d)}<a class="btn b" href="#more">Add a card that is not listed</a></div><div class="grid">${arts(d).filter(showing).map(p=>tile(p,1)).join('')||'<p style="grid-column:1/-1">None to show.</p>'}</div></div>`}
 function render(){if(!cards.length||gated)return;const h=decodeURIComponent(location.hash.slice(1))||'goals';let html,tab=h;
  if(h.startsWith('set-')&&S[h.slice(4)]){html=setView(h.slice(4));tab='sets'}else if(h.startsWith('mon-')&&M[h.slice(4)]){html=monView(+h.slice(4));tab='pokemon'}else html=(V_[h]||V_[tab='goals'])();
- $('#v').innerHTML=html;$$('nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));paint()}
+ $('#v').innerHTML=html;$$('nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(tab=='scan')slog();paint()}
+
+/* ---------- scanning ---------- */
+let stream=null,scanOn=false,last='',skip='',blank=0,times=0,log=[],found=null;
+const say=t=>{const e=$('#sst');if(e)e.textContent=t};
+const hasCard=(s,n)=>!!K[s+'~'+n];
+const loadMsg=p=>say(p<1?'Getting the text reader ready. This is a one-time download of a few MB.':'');
+function camOff(){scanOn=false;stream?.getTracks().forEach(t=>t.stop());stream=null}
+async function camOn(){try{
+  if(!navigator.mediaDevices?.getUserMedia)throw {name:'none'};
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}}});
+  if(location.hash!='#scan')return camOff();
+  const c=$('#cam');c.innerHTML='<video playsinline muted autoplay></video><div class="box"></div>';const v=c.firstChild;v.srcObject=stream;await v.play();scanOn=true;last=skip='';loop(v)
+ }catch(e){camOff();say(e?.name=='NotAllowedError'?'The camera is blocked. Allow it for this site in your browser settings, or use a photo.':e?.name=='NotFoundError'||e?.name=='none'?'No camera is available here. Use a photo instead.':'The camera did not start. Try again, or use a photo.')}}
+// the part of the video that sits under the yellow box (video is shown cover-fitted and zoomed 2x)
+function under(v){const b=$('#cam .box').getBoundingClientRect(),c=$('#cam').getBoundingClientRect(),k=Math.max(c.width/v.videoWidth,c.height/v.videoHeight)*2,cx=v.videoWidth/2,cy=v.videoHeight/2;return [cx+(b.left-c.left-c.width/2)/k,cy+(b.top-c.top-c.height/2)/k,b.width/k,b.height/k]}
+async function loop(v){try{say('Getting the text reader ready');await scanner.reader(loadMsg);say('Looking for a card number')}catch{camOff();return say('The text reader did not load. Check your connection and try again.')}
+ while(scanOn&&v.isConnected){if(found||document.hidden||!v.videoWidth){await new Promise(r=>setTimeout(r,250));continue}
+  let f=null;try{f=scanner.parse(await scanner.read(v,...under(v),sets.map(s=>s.off)),sets,hasCard)}catch{}
+  if(!scanOn||!v.isConnected)break;const k=f?f.n+'/'+f.total+f.sets+f.lang:'',num=f?f.n+'/'+f.total:'';
+  if(!num){if(++blank>2)skip='';last=''}else{blank=0;times=k==last?times+1:1;last=k;if(num!=skip&&times>=(f.code||f.total.endsWith('-P')?2:5)){skip=num;times=0;show(f)}}await new Promise(r=>setTimeout(r,60))}
+ if(stream&&!v.isConnected)camOff()}
+async function photo(file){say('Reading your photo');found=null;$('#sres').innerHTML='';try{await scanner.reader(loadMsg);const im=await createImageBitmap(file),W=im.width,H=im.height;let f=null;say('Reading your photo');
+  for(const [x,y,w,h] of [[0,.86,.6,.14],[0,.72,.7,.28],[.1,.3,.8,.4],[0,0,1,1]]){f=scanner.parse(await scanner.read(im,x*W,y*H,w*W,h*H,sets.map(s=>s.off)),sets,hasCard);if(f)break}
+  f?show(f):say('No card number could be read. Take a closer, sharper photo of the bottom-left corner.')}catch{say('That photo could not be read. Try another one.')}}
+function show(f){found=f;if(f.sets.length>1){say('');$('#sres').innerHTML=`<h2>Which set is it?</h2><p class="s">The number ${esc(f.n+'/'+f.total)} was read, but not the set code. Compare the name on your card.</p>${f.sets.map(s=>{const c=K[s+'~'+f.n];return `<button type="button" class="li" data-sset="${esc(s)}"><span><b>${esc(s)}</b> ${esc(c.ja||c.tw)}<br><span class="s">${esc(tw(c))}</span></span></button>`}).join('')}<div class="row"><button type="button" class="btn b" data-do="snext">None of these</button></div>`;return}
+ const c=K[f.sets[0]+'~'+f.n],im=pic(c,'low');say('');
+ const how=f.lang=='t'?`Read as 中文版, from the F in “${f.code}”.`:f.lang=='j'?`Read as 日版, because the code “${f.code}” has no F after it.`:f.lang=='x'?`The code “${f.code}” may be from a language this binder does not track. Check it before adding.`:'The language could not be read. Choose the one on your card.';
+ const b=(l,main)=>`<button type="button" class="btn${main?'':' b'}" data-sadd="${l}">Add ${LN[l]}</button>`,o=f.lang=='t'?['t','j']:['j','t'],sure=f.lang=='j'||f.lang=='t';
+ const have=qty(c)?`You already have ${['j','t'].filter(l=>rec(c)[l]).map(l=>LN[l]+' ×'+rec(c)[l]).join(' and ')}.`:'You do not have this card yet.';
+ $('#sres').innerHTML=`<div class="found${im?'':' np'}">${im}<div><h2>${esc(c.ja||c.tw)}</h2><p>${esc([c.ja&&tw(c),c.d.map(d=>M[d]?.en).join(' & ')].filter(Boolean).join(', '))}</p><p class="s">${esc([setName(c)+' '+no(c),c.rc,c.ty.map(t=>t+' '+(TYPE[t]?.[0]||'')).join(' and ')].filter(Boolean).join(', '))}</p><p class="s">${esc(sName(S[c.s]))}</p><p style="margin-top:8px;font-weight:500">${have}</p></div></div><p class="s">${esc(how)}</p><div class="row">${b(o[0],sure)}${b(o[1])}<button type="button" class="btn b" data-do="snext">Not this card</button></div>`}
+function next(t){found=null;$('#sres').innerHTML='';say(t||(scanOn?'Looking for a card number':''))}
+function sadd(l){const c=K[found.sets[0]+'~'+found.n],o=old(c),n=Math.min(999,o[l]+1);put(c,{[l]:n,w:0});log.unshift({c,l,n});slog();next((c.ja||c.tw)+' '+LN[l]+(n>1?` added. You now have ${n}, so it counts as 重複.`:' added.')+(scanOn?' Show the next card.':''))}
+function slog(){const e=$('#slog');if(e)e.innerHTML=log.length?`<h2 class="sec">Added this time: ${log.length}</h2>${log.slice(0,30).map((x,i)=>`<div class="li"><span>${esc(x.c.ja||x.c.tw)} ${LN[x.l]}<br><span class="s">${esc(setName(x.c)+' '+no(x.c))}${x.n>1?`, copy ${x.n}, 重複`:''}</span></span><button type="button" class="btn b" data-sundo="${i}">Undo</button></div>`).join('')}`:''}
+addEventListener('hashchange',()=>{if(location.hash!='#scan'){camOff();found=null}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream){camOff();const c=$('#cam');if(c)c.innerHTML='<button type="button" class="btn" data-do="camon">Start camera</button>'}});
 
 /* ---------- actions ---------- */
 let tt;function toast(t,undo){const e=$('#toast');e.hidden=false;e.firstChild.textContent=t;const b=e.lastChild;b.hidden=!undo;b.onclick=()=>{undo();e.hidden=true};clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,5000)}
@@ -240,6 +279,9 @@ async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied'
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(e.target.id=='dlg')return $('#dlg').close();if(!t)return;const d=t.dataset;
  if(t.parentNode?.dataset?.chips){const l=F[t.parentNode.dataset.chips],i=l.indexOf(d.v);i<0?l.push(d.v):l.splice(i,1);t.setAttribute('aria-pressed',i<0);return refind()}
  if(d.do=='fclear'||d.do=='fmon'){if(d.do=='fmon')F.mon=0;else F=structuredClone(F0);return d.do=='fmon'?refind():render()}
+ if(d.do=='camon')return camOn();if(d.do=='photo')return $('#sf').click();if(d.do=='snext')return next();
+ if(d.sset){found={...found,sets:[d.sset]};return show(found)}if(d.sadd)return sadd(d.sadd);
+ if(d.sundo){const x=log.splice(+d.sundo,1)[0];put(x.c,{[x.l]:Math.max(0,(rec(x.c)[x.l]||0)-1)});slog();return}
  if(d.do=='fshow'){fopen=$('.flt').open=false;$('#res').scrollIntoView();return}
  if(d.do=='fmore'){limit+=60;return refind(true)}
  if(d.do=='fcopy')return copy(matches().map(c=>[setName(c),no(c),c.rc,c.ja||c.tw,c.ja?tw(c):'',own(c)?'×'+own(c):''].filter(Boolean).join(' ')).join('\n'));
@@ -290,7 +332,7 @@ document.addEventListener('submit',e=>{e.preventDefault();
   const id='c'+Date.now().toString(36);save('custom',{c:{[id]:{name:g('name'),set:g('set'),num:g('num'),dex:m?m.id:0}}});custom();put(K['custom~'+id],{[g('l')]:1});
   for(const k of ['name','set','num'])V['c_'+k]='';const n=g('name');render();toast(n+' added')}});
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('flt'))fopen=e.target.open},true);
-document.addEventListener('change',e=>{const k=e.target.dataset?.f;if(k){F[k]=e.target.value;refind()}});
+document.addEventListener('change',e=>{if(e.target.id=='sf'&&e.target.files[0]){photo(e.target.files[0]);e.target.value='';return}const k=e.target.dataset?.f;if(k){F[k]=e.target.value;refind()}});
 const digits=(x,max)=>Math.round(Math.min(max,+x.normalize('NFKC').replace(/[^\d.]/g,'')||0));
 document.addEventListener('change',e=>{if(e.target.id!='rate')return;const n=+e.target.value.normalize('NFKC').replace(',','.');if(!(n>=0.05&&n<=1)){e.target.value=rate();return toast('Enter how many NT$ one yen buys, such as 0.2033')}
  save('prefs',{rate:n});const by={};let k=0;for(const c of Object.values(K))if(rec(c).yj){(by[c.s]??={})[c.n]={pj:yen(rec(c).yj)};k++}for(const s in by)save('s_'+s,{c:by[s]});toast('Rate saved'+(k?`, ${k} yen ${k==1?'price':'prices'} updated`:''))});
@@ -308,10 +350,10 @@ async function start(){if(cards.length)return render();
   const by={};for(const r of c)(by[r[0]]??=[]).push(r);for(const x of s)for(const r of by[x.id]||[])add({s:r[0],n:r[1],ja:r[2],tw:r[3],d:r[4],r:r[5],i:r[6],k:r[7],a:r[8]||r[0]+'-'+r[1],rc:r[9]||'',ty:r[10]?r[10].split(','):[],kd:r[11]||'',st:r[12]||'',rg:r[13]||''});cards=c;
   custom();render();
  }catch(e){console.error(e);$('#v').innerHTML='<div class="w" style="padding-top:30px"><h1>The card list did not load</h1><p>Check your connection and open the binder again.</p></div>'}}
-const gate=(h,p,b='')=>{gated=true;$('nav').hidden=$('header a').hidden=true;$('#v').innerHTML=`<div class="goal c0" style="min-height:calc(100dvh - 52px);margin-bottom:-84px"><div class="w" style="padding-top:8dvh"><h1>${h}</h1><p style="margin:12px 0 22px;max-width:34em">${p}</p>${b}<p id="serr" role="alert" style="margin-top:14px"></p><div class="map" style="margin-top:34px;max-width:420px;grid-template-columns:repeat(12,1fr);gap:5px">${Array.from({length:60},(_,i)=>`<i${i*7%60<22?' class="h"':''}></i>`).join('')}</div></div></div>`};
+const gate=(h,p,b='')=>{gated=true;$('nav').hidden=true;$$('header a').forEach(a=>a.hidden=true);$('#v').innerHTML=`<div class="goal c0" style="min-height:calc(100dvh - 52px);margin-bottom:-84px"><div class="w" style="padding-top:8dvh"><h1>${h}</h1><p style="margin:12px 0 22px;max-width:34em">${p}</p>${b}<p id="serr" role="alert" style="margin-top:14px"></p><div class="map" style="margin-top:34px;max-width:420px;grid-template-columns:repeat(12,1fr);gap:5px">${Array.from({length:60},(_,i)=>`<i${i*7%60<22?' class="h"':''}></i>`).join('')}</div></div></div>`};
 async function signIn(){try{await store.signIn()}catch(e){const m={'auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site and try again.','auth/unauthorized-domain':'This address is not allowed to sign in yet. Add it in Firebase (README, step 6).','auth/operation-not-allowed':'Google sign-in is not switched on in Firebase yet (README, step 2).','auth/popup-closed-by-user':'','auth/cancelled-popup-request':''}[e?.code];$('#serr').textContent=m??'Sign-in did not work. Check your connection and try again.'}}
 if(!store.configured)gate('Almost there','This site still needs your Firebase details. Follow step 3 in the README to fill in firebase-config.js.');
 else store.init(u=>{if(!u)return gate('Every card you own, and the ones still missing','Sign in to open your binder on any phone or computer.','<button type="button" class="btn" data-do="in">Sign in with Google</button>');
- me=u;gated=false;$('nav').hidden=$('header a').hidden=false;$('#v').innerHTML='<div class="w" style="padding-top:30px"><h1>Opening your binder</h1><p class="s" id="load">Loading the card list</p></div>';start().then(()=>connect(u.uid))}).catch(()=>gate('The binder could not start','Check your connection and reload the page.'));
+ me=u;gated=false;$('nav').hidden=false;$$('header a').forEach(a=>a.hidden=false);$('#v').innerHTML='<div class="w" style="padding-top:30px"><h1>Opening your binder</h1><p class="s" id="load">Loading the card list</p></div>';start().then(()=>connect(u.uid))}).catch(()=>gate('The binder could not start','Check your connection and reload the page.'));
 }
 </script></body></html>
