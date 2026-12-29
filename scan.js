@@ -7,7 +7,7 @@ export async function reader(onLoad) {
     const w = await createWorker('eng', 1, {
       workerPath: CDN + 'tesseract.js@7.0.0/dist/worker.min.js', corePath: CDN + 'tesseract.js-core@7.0.0',
       langPath: CDN + '@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
-      logger: m => onLoad?.(m.progress || 0)
+      logger: m => { if (/load|initializ/.test(m.status) && !/recogniz/.test(m.status)) onLoad?.(m.progress || 0) }
     });
     await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789/- ', tessedit_pageseg_mode: '11' });
     return w;
@@ -23,7 +23,7 @@ function blur(a, W, H, r) {
 }
 // Cut out part of a picture, enlarge it, smooth the noise, sharpen the letters and stretch the contrast
 function prepare(src, x, y, w, h) {
-  const c = document.createElement('canvas'), k = Math.min(3, Math.max(Math.min(1, 2000 / w), 1300 / w));
+  const c = document.createElement('canvas'), k = Math.min(4, Math.max(Math.min(1, 2000 / w), 1300 / w));
   c.width = Math.round(w * k); c.height = Math.round(h * k);
   const g = c.getContext('2d', { willReadFrequently: true }), W = c.width, H = c.height;
   g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, w, h, 0, 0, W, H);
@@ -58,8 +58,10 @@ function codeBox(c, n) {
 const ALL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789/- ', NUMS = '0123456789/ ';
 const mode = (r, psm, chars) => r.setParameters({ tessedit_pageseg_mode: psm, tessedit_char_whitelist: chars });
 // Digits only first, since that reads the number best; then all letters, which promo numbers such as 120/SV-P need.
+// the last picture given to the reader, shown to the user so they can judge the focus
+export let seen = null;
 export async function read(src, x, y, w, h, totals) {
-  const r = await reader(), known = new Set(totals), c = prepare(src, x, y, w, h); let t = '';
+  const r = await reader(), known = new Set(totals), c = seen = prepare(src, x, y, w, h); let t = '';
   for (const [psm, chars] of [['6', NUMS], ['11', ALL]]) {
     await mode(r, psm, chars);
     const { data } = await r.recognize(c, {}, { text: true, blocks: true }); if (chars == ALL) t = data.text;
