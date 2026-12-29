@@ -55,7 +55,7 @@ dialog{border:0;border-radius:16px 16px 0 0;margin:auto auto 0;width:100%;max-wi
 .fb{display:grid;gap:14px;padding:4px 0 14px}.fb h3{font-size:15px;font-weight:500;margin-bottom:6px}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;min-width:44px;padding:0 11px;border-radius:10px;background:var(--pocket);font-size:15px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:500}.chips i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.sel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sel label{font-size:14px;color:var(--soft)}.sel select{color:var(--ink)}@media(min-width:700px){.sel{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .t .n b{float:right;font-size:13px;font-weight:700;margin-right:-14px}.t.w1 .n b{margin-right:0}
 .cam{position:relative;aspect-ratio:4/3;max-height:52dvh;width:100%;border-radius:14px;overflow:hidden;background:#1b1722;color:#fff;display:grid;place-items:center}.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;scale:var(--z,2)}.cam .box{position:absolute;left:12%;top:36%;width:76%;height:28%;border:3px solid var(--have);border-radius:10px;box-shadow:0 0 0 999px #0b091280}.cam .btn{position:relative;background:var(--have);color:var(--on)}
-#seen{display:grid;gap:6px}#seen canvas{width:100%;height:auto;border-radius:8px;background:var(--pocket)}.zoom{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}.zoom input{min-height:44px;padding:0;border:0;accent-color:var(--ink)}
+#sdlg .pic{display:block;height:min(34dvh,300px);aspect-ratio:600/825;object-fit:contain;margin:0 auto 14px}#sdlg .add{display:grid;gap:8px;margin-top:16px}#sdlg .add .btn{min-height:52px;font-size:17px}.big2{font-size:18px;font-weight:700;padding:12px 14px;border-radius:10px;background:var(--pocket);margin-top:14px}.big2.rep{background:var(--have);color:var(--on)}
 .found{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px 0}.found img{width:96px;aspect-ratio:245/337;object-fit:contain}.found.np{grid-template-columns:minmax(0,1fr)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}form{display:grid;gap:12px;padding:12px 0}label{display:grid;gap:5px;font-size:15px}
 #toast{position:fixed;z-index:9;left:50%;translate:-50%;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:10px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;min-height:48px;width:max-content;max-width:calc(100vw - 32px)}#toast button{min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline}
@@ -69,6 +69,7 @@ dialog{border:0;border-radius:16px 16px 0 0;margin:auto auto 0;width:100%;max-wi
 </nav>
 <div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
 <dialog id="dlg" aria-label="Card details"></dialog>
+<dialog id="sdlg" aria-label="Add this card?"></dialog>
 <script type="module">
 import * as store from "./store.js";
 import * as scanner from "./scan.js";
@@ -195,7 +196,7 @@ function results(){const l=matches(),m=F.mon&&M[F.mon];const tag=m?`<p style="ma
 const refind=keep=>{if(!keep)limit=60;$('#res').innerHTML=results();const e=$('#fsum');if(e)e.textContent=summary();paint()};
 const V_={
 find(){return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>Find cards</h1>${inp('qc','030/103, SV2a 7, 皮卡丘 or SAR','type="search" aria-label="Search cards" autocomplete="off"')}${panel()}</div><div id="res">${results()}</div></div>`},
-scan(){return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>Scan a card</h1><p class="s">Put the small print in the card's bottom-left corner inside the yellow box, for example “SV2a 007/165”. Hold the phone about 20 cm away in good light, then use the zoom to make the print fill about half the box.</p><div class="cam" id="cam"><button type="button" class="btn" data-do="camon">Start camera</button></div><label class="zoom" id="zl" hidden>Zoom<input type="range" id="zoom" min="1" max="6" step="0.1"></label><p id="sst" role="status"></p><div id="sres"></div><div id="seen" hidden><p class="s">What the reader sees. The letters here should look sharp.</p><canvas></canvas><p class="s" id="saw"></p><div><button type="button" class="btn b" data-do="shot">Save this view</button></div></div><div class="row" style="margin:0"><button type="button" class="btn b" data-do="snap">Take a photo</button><button type="button" class="btn b" data-do="photo">Choose a photo</button><a class="btn b" href="#find">Type it instead</a></div><input type="file" id="sf" accept="image/*" hidden aria-label="Photo of a card"><input type="file" id="sc" accept="image/*" capture="environment" hidden aria-label="Take a photo of a card"></div><div id="slog"></div></div>`},
+scan(){return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>Scan a card</h1><p class="s">Put the small print in the card's bottom-left corner inside the yellow box, for example “SV2a 007/165”. Move closer or further until it looks sharp. The card opens by itself once it is read.</p><div class="cam" id="cam"><button type="button" class="btn" data-do="camon">Start camera</button></div><p id="sst" role="status"></p><div id="shelp" hidden><button type="button" class="btn b" data-do="shot">Save what the camera sees</button></div><div class="row" style="margin:0"><button type="button" class="btn b" data-do="snap">Take a photo</button><button type="button" class="btn b" data-do="photo">Choose a photo</button><a class="btn b" href="#find">Type it instead</a></div><input type="file" id="sf" accept="image/*" hidden aria-label="Photo of a card"><input type="file" id="sc" accept="image/*" capture="environment" hidden aria-label="Take a photo of a card"></div><div id="slog"></div></div>`},
 goals(){const g=goalList().filter(title),all=Object.keys(D).filter(k=>k.startsWith('s_')).flatMap(k=>Object.entries(D[k].c||{}).map(([n,r])=>({r,c:K[k.slice(2)+'~'+n]}))).filter(x=>x.c);
  const tot=all.reduce((a,x)=>a+(x.r.j||0)+(x.r.t||0),0),dif=all.filter(x=>x.r.j||x.r.t).length;
  return `<div class="w"><div class="stats"><span><b>${tot}</b>cards</span><span><b>${dif}</b>different</span><span><b>${all.filter(x=>x.r.w).length}</b>wanted</span></div>${money()&&dif?`<a class="val" href="#value">${valLine()}</a>`:''}</div>`+g.map(x=>{const t=title(x),u=units(x),d=done(u);return `<a class="goal ${tint(x)}" href="#${x}"><div class="w"><div class="r"><div><h2>${esc(t.h)}</h2><small>${esc(t.s)}</small><small style="font-weight:500">${split(u)}</small></div><b class="n">${d}<i> / ${u.length}</i></b></div><div class="map" aria-hidden="true">${u.map(p=>`<i${p.some(has)?' class="h"':''}></i>`).join('')}</div></div></a>`}).join('')+
@@ -231,46 +232,62 @@ function render(){if(!cards.length||gated)return;const h=decodeURIComponent(loca
  $('#v').innerHTML=html;$$('nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(tab=='scan')slog();paint()}
 
 /* ---------- scanning ---------- */
-let stream=null,scanOn=false,last='',skip='',blank=0,times=0,tries=0,log=[],found=null;
+let stream=null,scanOn=false,skip='',blank=0,votes={},tries=0,log=[],found=null;
 const say=t=>{const e=$('#sst');if(e)e.textContent=t};
 const hasCard=(s,n)=>!!K[s+'~'+n];
-const loadMsg=()=>say('Getting the text reader ready. This is a one-time download of a few MB.');
 function camOff(){scanOn=false;stream?.getTracks().forEach(t=>t.stop());stream=null}
 async function camOn(){try{
   if(!navigator.mediaDevices?.getUserMedia)throw {name:'none'};
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}});
   if(location.hash!='#scan')return camOff();
-  const c=$('#cam');c.innerHTML='<video playsinline muted autoplay></video><div class="box"></div>';const v=c.firstChild;v.srcObject=stream;await v.play();await setZoom(3,true);$('#zl').hidden=false;$('#zoom').value=zoom;scanOn=true;last=skip='';loop(v)
+  const c=$('#cam');c.innerHTML='<video playsinline muted autoplay></video><div class="box"></div>';const v=c.firstChild;v.srcObject=stream;await v.play();await setZoom(1.8);scanOn=true;skip='';votes={};loop(v)
  }catch(e){camOff();say(e?.name=='NotAllowedError'?'The camera is blocked. Allow it for this site in your browser settings, or use a photo.':e?.name=='NotFoundError'||e?.name=='none'?'No camera is available here. Use a photo instead.':'The camera did not start. Try again, or use a photo.')}}
 // Zoom with the camera itself where the browser allows it, since that keeps detail; enlarge the picture for the rest
-let zoom=3,Z=2,hw=null,zq=Promise.resolve();
-async function setZoom(n,first){zoom=n;const t=stream?.getVideoTracks()[0];if(!t)return;
- if(first){hw=t.getCapabilities?.().zoom||null;try{if(t.getCapabilities?.().focusMode?.includes('continuous'))await t.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch{}}
- let got=1;if(hw){const want=Math.max(hw.min,Math.min(hw.max,Math.max(1,n/1.3)));try{await t.applyConstraints({advanced:[{zoom:want}]});got=t.getSettings().zoom||1}catch{hw=null}}
- Z=Math.max(1,n/Math.max(1,got));const v=$('#cam video');if(v)v.style.setProperty('--z',Z)}
+let Z=2;
+async function setZoom(n){const t=stream?.getVideoTracks()[0];if(!t)return;const cap=t.getCapabilities?.()||{};let got=1;
+ try{if(cap.focusMode?.includes('continuous'))await t.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch{}
+ if(cap.zoom)try{const was=t.getSettings().zoom||1;await t.applyConstraints({advanced:[{zoom:Math.min(cap.zoom.max,was*n)}]});got=(t.getSettings().zoom||was)/was}catch{}
+ Z=Math.max(1,n/got);const v=$('#cam video');if(v)v.style.setProperty('--z',Z)}
 function shot(){const v=$('#cam video');if(!v?.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`scan-view-${under(v).map(Math.round).join('-')}.jpg`;a.click()},'image/jpeg',.92)}
-function seeing(t){const e=$('#seen'),c=scanner.seen;if(!e||!c)return;e.hidden=false;const k=e.querySelector('canvas');k.width=c.width;k.height=c.height;k.getContext('2d').drawImage(c,0,0);$('#saw').textContent='Letters found: '+(t.replace(/\s+/g,' ').trim().slice(0,60)||'none')}
 // the part of the video that sits under the yellow box (video is shown cover-fitted and enlarged Z times)
 function under(v){const b=$('#cam .box').getBoundingClientRect(),c=$('#cam').getBoundingClientRect(),k=Math.max(c.width/v.videoWidth,c.height/v.videoHeight)*Z,cx=v.videoWidth/2,cy=v.videoHeight/2;return [cx+(b.left-c.left-c.width/2)/k,cy+(b.top-c.top-c.height/2)/k,b.width/k,b.height/k]}
-async function loop(v){try{say('Getting the text reader ready');await scanner.reader(loadMsg);say('Looking for a card number')}catch{camOff();return say('The text reader did not load. Check your connection and try again.')}
- while(scanOn&&v.isConnected){if(found||document.hidden||!v.videoWidth){await new Promise(r=>setTimeout(r,250));continue}
-  let f=null,t='',bad='';try{t=await scanner.read(v,...under(v),sets.map(s=>s.off));f=scanner.parse(t,sets,hasCard)}catch(e){bad=e?.message||String(e)}
-  if(!scanOn||!v.isConnected)break;seeing(t);tries=f?0:tries+1;if(bad)say('The reader stopped with an error: '+bad.slice(0,120));else if(!f&&tries%8==4)say(['Not reading yet. If the letters below look blurry, move the phone back a little and zoom in.','Still looking. More light helps, and tilt a shiny card to avoid glare.','Still not reading. “Take a photo” uses your phone\'s own camera and is often sharper.'][Math.min(2,Math.floor(tries/8))]);const k=f?f.n+'/'+f.total+f.sets+f.lang:'',num=f?f.n+'/'+f.total:'';
-  if(!num){if(++blank>2)skip='';last=''}else{blank=0;times=k==last?times+1:1;last=k;if(num!=skip&&times>=(f.code||f.total.endsWith('-P')?2:5)){skip=num;times=0;show(f)}}await new Promise(r=>setTimeout(r,60))}
+async function loop(v){say('Looking for a card number');let turn=0;
+ while(scanOn&&v.isConnected){if(found||document.hidden||!v.videoWidth){await new Promise(r=>setTimeout(r,200));continue}
+  let f=null,bad='';try{f=await scanner.read(v,...under(v),sets,hasCard,[0,-5,0,5][turn%4],turn++%3==2?[250,540]:[380,250])}catch(e){bad=e?.message||String(e)}
+  if(!scanOn||!v.isConnected)break;if(found)continue;
+  // votes from several frames: a card is shown once one number is clearly ahead of every other
+  const num=f?f.n+'/'+f.total:'';for(const k in votes)if((votes[k].w*=.9)<.2)delete votes[k];
+  if(!num){if(++blank>5){skip='';votes={}}tries++}else{blank=0;tries++;const v=votes[num]??={w:0,l:[]};v.w+=f.q*(f.code&&f.lang?1.5:f.code?1:.6);v.l.unshift(f);v.l.length=Math.min(v.l.length,12);
+   const rest=Math.max(0,...Object.entries(votes).filter(e=>e[0]!=num).map(e=>e[1].w));
+   if(num!=skip&&v.l.length>1&&v.w>2.2&&v.w>rest*2.5){const c=v.l.filter(x=>x.code),n=l=>c.filter(x=>x.lang==l).length,top=c[0]||v.l[0];
+    // no set code yet: keep looking a little longer before asking
+    if(c.length||v.l.length>5){skip=num;votes={};tries=0;show({...top,lang:n('j')>2*n('t')?'j':n('t')>2*n('j')?'t':null})}}}
+  if(bad)say('The reader stopped with an error: '+bad.slice(0,120));else if(tries&&tries%14==0){$('#shelp').hidden=tries<28;say(['Not reading yet. Move the phone back a little if the print looks blurry.','Still looking. Tilt a shiny card so no glare covers the number.','Still not reading. Try “Take a photo”, which often focuses better.'][Math.min(2,tries/14-1)])}
+  await new Promise(r=>setTimeout(r,40))}
  if(stream&&!v.isConnected)camOff()}
-async function photo(file){say('Reading your photo');found=null;$('#sres').innerHTML='';try{await scanner.reader(loadMsg);const im=await createImageBitmap(file),W=im.width,H=im.height;let f=null;say('Reading your photo');
-  let t='';for(const [x,y,w,h] of [[0,.86,.6,.14],[0,.72,.7,.28],[.1,.35,.8,.3],[0,.5,.5,.25],[0,.74,.4,.2],[.05,.6,.5,.2],[.25,.4,.5,.2],[0,0,1,1]]){t=await scanner.read(im,x*W,y*H,w*W,h*H,sets.map(s=>s.off));f=scanner.parse(t,sets,hasCard);if(f)break}seeing(t);
-  f?show(f):say('No card number could be read. Take a closer, sharper photo of the bottom-left corner.')}catch{say('That photo could not be read. Try another one.')}}
-function show(f){found=f;if(f.sets.length>1){say('');$('#sres').innerHTML=`<h2>Which set is it?</h2><p class="s">The number ${esc(f.n+'/'+f.total)} was read, but not the set code. Compare the name on your card.</p>${f.sets.map(s=>{const c=K[s+'~'+f.n];return `<button type="button" class="li" data-sset="${esc(s)}"><span><b>${esc(s)}</b> ${esc(c.ja||c.tw)}<br><span class="s">${esc(tw(c))}</span></span></button>`}).join('')}<div class="row"><button type="button" class="btn b" data-do="snext">None of these</button></div>`;return}
- const c=K[f.sets[0]+'~'+f.n],im=pic(c,'low');say('');
- const how=f.lang=='t'?`Read as 中文版, from the F in “${f.code}”.`:f.lang=='j'?`Read as 日版, because the code “${f.code}” has no F after it.`:f.lang=='x'?`The code “${f.code}” may be from a language this binder does not track. Check it before adding.`:'The language could not be read. Choose the one on your card.';
- const b=(l,main)=>`<button type="button" class="btn${main?'':' b'}" data-sadd="${l}">Add ${LN[l]}</button>`,o=f.lang=='t'?['t','j']:['j','t'],sure=f.lang=='j'||f.lang=='t';
- const have=qty(c)?`You already have ${['j','t'].filter(l=>rec(c)[l]).map(l=>LN[l]+' ×'+rec(c)[l]).join(' and ')}.`:'You do not have this card yet.';
- $('#sres').innerHTML=`<div class="found${im?'':' np'}">${im}<div><h2>${esc(c.ja||c.tw)}</h2><p>${esc([c.ja&&tw(c),c.d.map(d=>M[d]?.en).join(' & ')].filter(Boolean).join(', '))}</p><p class="s">${esc([setName(c)+' '+no(c),c.rc,c.ty.map(t=>t+' '+(TYPE[t]?.[0]||'')).join(' and ')].filter(Boolean).join(', '))}</p><p class="s">${esc(sName(S[c.s]))}</p><p style="margin-top:8px;font-weight:500">${have}</p></div></div><p class="s">${esc(how)}</p><div class="row">${b(o[0],sure)}${b(o[1])}<button type="button" class="btn b" data-do="snext">Not this card</button></div>`}
-function next(t){found=null;$('#sres').innerHTML='';say(t||(scanOn?'Looking for a card number':''))}
+// read the same spot several times with small shifts and keep the answer that comes up most clearly
+async function vote(im,[x,y,w,h],t,f){const all=[f];say('Checking the number');for(const [dx,dy,z,a] of [[.02,.03,.94,1.5],[-.02,.05,1.05,-1.5],[.03,-.04,.88,0],[0,.08,1.12,2.5],[.05,0,.82,-2.5],[-.04,-.05,1,0]]){const g=await scanner.read(im,x+(dx+(1-z)/2)*w,y+(dy+(1-z)/2)*h,w*z,h*z,sets,hasCard,t+a,[380,250]);if(g)all.push(g);
+  // three clear readings that all agree are enough
+  if(all.length>2&&all.every(g=>g.n==f.n&&g.total==f.total&&g.lang==f.lang&&g.code&&g.lang))break}
+ const sum={};for(const g of all)(sum[g.n+'/'+g.total]??=[]).push(g);const best=Object.values(sum).sort((a,b)=>b.reduce((u,v)=>u+v.q,0)-a.reduce((u,v)=>u+v.q,0))[0];
+ // the language needs a clear majority too
+ const code=best.filter(g=>g.code),l=l=>code.filter(g=>g.lang==l).length,top=code[0]||best[0];return {...top,lang:l('j')>2*l('t')?'j':l('t')>2*l('j')?'t':null}}
+async function photo(file){say('Reading your photo');found=null;try{const im=await createImageBitmap(file),W=im.width,H=im.height;let f=null;
+  // the bottom-left corner of a whole card first, then the middle for close-ups, then everywhere
+  for(const t of [0,-5,5]){for(const [x,y,w,h] of [[0,.84,.62,.16],[.1,.35,.8,.3],[0,.7,.7,.2],[0,.55,.6,.2],[0,.4,.6,.2],[0,.25,.6,.25],[.3,.7,.7,.3],[.3,.45,.7,.25],[0,0,1,.5],[0,.5,1,.5]]){f=await scanner.read(im,x*W,y*H,w*W,h*H,sets,hasCard,t,t?[380,250]:[380,250,540]);if(f){f=await vote(im,[x*W,y*H,w*W,h*H],t,f);break}}if(f)break}
+  f?show(f):say('No card number could be read. Take a closer, sharper photo of the bottom-left corner.')}catch{say('That photo could not be opened. Try another one.')}}
+// jumps to a screen that shows the card and asks whether to add it
+function show(f){found=f;say('');const d=$('#sdlg'),open=h=>{d.innerHTML=h;d.scrollTop=0;if(!d.open)d.showModal()};
+ if(f.sets.length>1)return open(`<h2>Which set is it?</h2><p class="s">The number ${esc(f.n+'/'+f.total)} was read, but not the set code. Compare the name with your card.</p>${f.sets.map(s=>{const c=K[s+'~'+f.n];return `<button type="button" class="li" data-sset="${esc(s)}"><span><b>${esc(s)}</b> ${esc(c.ja||c.tw)}<br><span class="s">${esc(tw(c))}</span></span></button>`}).join('')}<div class="row"><button type="button" class="btn b" data-do="snext">None of these</button></div>`);
+ const c=K[f.sets[0]+'~'+f.n],have=['j','t'].filter(l=>rec(c)[l]);
+ const how=f.lang=='t'?`Read as 中文版, from the F in “${f.code}”.`:f.lang=='j'?`Read as 日版, because the code “${f.code}” has no F after it.`:'The language could not be read. Choose the one on your card.';
+ const again=l=>rec(c)[l]?`, copy ${rec(c)[l]+1} (重複)`:'',b=(l,main)=>`<button type="button" class="btn${main?'':' b'}" data-sadd="${l}">Add ${LN[l]}${again(l)}</button>`,o=f.lang=='t'?['t','j']:['j','t'];
+ open(`${pic(c,'high','class="pic"')}<h1>${esc(c.ja||c.tw)}</h1><p>${esc([c.ja&&tw(c),c.d.map(d=>M[d]?.en).join(' & ')].filter(Boolean).join(', '))}</p><p style="margin-top:8px"><b>${esc(setName(c)+' '+no(c))}</b> ${esc(sName(S[c.s]))}</p><p class="s">${esc([[c.rc,c.r].filter((x,i,a)=>x&&a.indexOf(x)==i).join(', '),c.ty.map(t=>t+' '+(TYPE[t]?.[0]||'')).join(' and '),c.i&&'Illustrated by '+c.i].filter(Boolean).join('. '))}</p><p class="big2${have.length?' rep':''}">${have.length?'You already have '+have.map(l=>LN[l]+' ×'+rec(c)[l]).join(' and ')+'.':'You do not have this card yet.'}</p><p class="s" style="margin-top:10px">${esc(how)}</p><div class="add">${b(o[0],f.lang)}${b(o[1])}<button type="button" class="btn b" data-do="snext">Not this card</button></div>`)}
+function next(t){found=null;tries=0;votes={};const d=$('#sdlg');if(d.open)d.close();say(t||(scanOn?'Looking for a card number':''))}
 function sadd(l){const c=K[found.sets[0]+'~'+found.n],o=old(c),n=Math.min(999,o[l]+1);put(c,{[l]:n,w:0});log.unshift({c,l,n});slog();next((c.ja||c.tw)+' '+LN[l]+(n>1?` added. You now have ${n}, so it counts as 重複.`:' added.')+(scanOn?' Show the next card.':''))}
 function slog(){const e=$('#slog');if(e)e.innerHTML=log.length?`<h2 class="sec">Added this time: ${log.length}</h2>${log.slice(0,30).map((x,i)=>`<div class="li"><span>${esc(x.c.ja||x.c.tw)} ${LN[x.l]}<br><span class="s">${esc(setName(x.c)+' '+no(x.c))}${x.n>1?`, copy ${x.n}, 重複`:''}</span></span><button type="button" class="btn b" data-sundo="${i}">Undo</button></div>`).join('')}`:''}
-addEventListener('hashchange',()=>{if(location.hash!='#scan'){camOff();found=null}});
+addEventListener('hashchange',()=>{if(location.hash!='#scan'){camOff();found=null;if($('#sdlg').open)$('#sdlg').close()}});
+$('#sdlg').addEventListener('cancel',e=>{e.preventDefault();next()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream){camOff();const c=$('#cam');if(c)c.innerHTML='<button type="button" class="btn" data-do="camon">Start camera</button>'}});
 
 /* ---------- actions ---------- */
@@ -288,8 +305,8 @@ async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied'
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(e.target.id=='dlg')return $('#dlg').close();if(!t)return;const d=t.dataset;
  if(t.parentNode?.dataset?.chips){const l=F[t.parentNode.dataset.chips],i=l.indexOf(d.v);i<0?l.push(d.v):l.splice(i,1);t.setAttribute('aria-pressed',i<0);return refind()}
  if(d.do=='fclear'||d.do=='fmon'){if(d.do=='fmon')F.mon=0;else F=structuredClone(F0);return d.do=='fmon'?refind():render()}
- if(d.do=='camon')return camOn();if(d.do=='photo')return $('#sf').click();if(d.do=='snap'){camOff();$('#cam').innerHTML='<button type="button" class="btn" data-do="camon">Start camera</button>';$('#zl').hidden=true;return $('#sc').click()}if(d.do=='shot')return shot();if(d.do=='snext')return next();
- if(d.sset){found={...found,sets:[d.sset]};return show(found)}if(d.sadd)return sadd(d.sadd);
+ if(d.do=='camon')return camOn();if(d.do=='photo')return $('#sf').click();if(d.do=='snap'){camOff();$('#cam').innerHTML='<button type="button" class="btn" data-do="camon">Start camera</button>';return $('#sc').click()}if(d.do=='shot')return shot();if(d.do=='snext')return next();
+ if(d.sset){found={...found,sets:[d.sset]};return show(found)}if(d.sadd)return found&&sadd(d.sadd);
  if(d.sundo){const x=log.splice(+d.sundo,1)[0];put(x.c,{[x.l]:Math.max(0,(rec(x.c)[x.l]||0)-1)});slog();return}
  if(d.do=='fshow'){fopen=$('.flt').open=false;$('#res').scrollIntoView();return}
  if(d.do=='fmore'){limit+=60;return refind(true)}
@@ -345,7 +362,7 @@ document.addEventListener('change',e=>{if(/^s[fc]$/.test(e.target.id)&&e.target.
 const digits=(x,max)=>Math.round(Math.min(max,+x.normalize('NFKC').replace(/[^\d.]/g,'')||0));
 document.addEventListener('change',e=>{if(e.target.id!='rate')return;const n=+e.target.value.normalize('NFKC').replace(',','.');if(!(n>=0.05&&n<=1)){e.target.value=rate();return toast('Enter how many NT$ one yen buys, such as 0.2033')}
  save('prefs',{rate:n});const by={};let k=0;for(const c of Object.values(K))if(rec(c).yj){(by[c.s]??={})[c.n]={pj:yen(rec(c).yj)};k++}for(const s in by)save('s_'+s,{c:by[s]});toast('Rate saved'+(k?`, ${k} yen ${k==1?'price':'prices'} updated`:''))});
-document.addEventListener('input',e=>{if(e.target.id=='zoom'){const n=+e.target.value;zq=zq.then(()=>n==+$('#zoom')?.value&&setZoom(n));return}const yk=e.target.dataset?.yen;if(yk){const y=digits(e.target.value,99999999),n=yen(y);put(K[yk],{yj:y,pj:n});const o=document.querySelector(`[data-price="${CSS.escape(yk+'|j')}"]`);if(o)o.value=n||'';return}
+document.addEventListener('input',e=>{const yk=e.target.dataset?.yen;if(yk){const y=digits(e.target.value,99999999),n=yen(y);put(K[yk],{yj:y,pj:n});const o=document.querySelector(`[data-price="${CSS.escape(yk+'|j')}"]`);if(o)o.value=n||'';return}
  const pk=e.target.dataset?.price;if(pk){const [k,l]=pk.split('|'),n=Math.min(9999999,+e.target.value.normalize('NFKC').replace(/[^\d.]/g,'')||0);if(l=='j'){const o=document.querySelector(`[data-yen="${CSS.escape(k)}"]`);if(o)o.value=''}return put(K[k],{['p'+l]:Math.round(n),...(l=='j'?{yj:0}:{})})}
  if(e.target.id)V[e.target.id]=e.target.value;if(e.target.id=='qc')return refind();if(/^q[sp]$/.test(e.target.id)){const x=document.createElement('div');x.innerHTML=V_[{qs:'sets',qp:'pokemon'}[e.target.id]]();$('#res').innerHTML=x.querySelector('#res').innerHTML;paint()}});
 addEventListener('hashchange',()=>{if($('#dlg').open)$('#dlg').close();render();scrollTo(0,0)});
