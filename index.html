@@ -251,20 +251,22 @@ async function setZoom(n){const t=stream?.getVideoTracks()[0];if(!t)return;const
 function shot(){const v=$('#cam video');if(!v?.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`scan-view-${under(v).map(Math.round).join('-')}.jpg`;a.click()},'image/jpeg',.92)}
 // the part of the video that sits under the yellow box (video is shown cover-fitted and enlarged Z times)
 function under(v){const b=$('#cam .box').getBoundingClientRect(),c=$('#cam').getBoundingClientRect(),k=Math.max(c.width/v.videoWidth,c.height/v.videoHeight)*Z,cx=v.videoWidth/2,cy=v.videoHeight/2;return [cx+(b.left-c.left-c.width/2)/k,cy+(b.top-c.top-c.height/2)/k,b.width/k,b.height/k]}
-async function loop(v){say('Looking for a card number');let turn=0;
+async function loop(v){say('Looking for a card number');let turn=-1,hit=false;
  while(scanOn&&v.isConnected){if(found||document.hidden||!v.videoWidth){await new Promise(r=>setTimeout(r,200));continue}
-  let f=null,bad='';try{f=await scanner.read(v,...under(v),sets,hasCard,[0,-5,0,5][turn%4],turn++%3==2?[250,540]:[380,250])}catch(e){bad=e?.message||String(e)}
+  let f=null,bad='';try{if(!hit)turn++;f=await scanner.read(v,...under(v),sets,hasCard,[0,-5,0,5][turn%4],turn%3==2?[250,540]:[380,250],true);hit=!!f}catch(e){bad=e?.message||String(e)}
   if(!scanOn||!v.isConnected)break;if(found)continue;
   // votes from several frames: a card is shown once one number is clearly ahead of every other
   if(!f&&scanner.codeOnly){const id=scanner.codeOnly;if(id==enSet)enN++;else{enSet=id;enN=1}if(enN>4)energyBtn(id)}
   const num=f?f.n+'/'+f.total:'';for(const k in votes)if((votes[k].w*=.9)<.2)delete votes[k];
   if(!num){if(++blank>5){skip='';votes={}}tries++}else{blank=0;tries++;const v=votes[num]??={w:0,l:[]};v.w+=f.q*(f.code&&f.lang?1.5:f.code?1:.6);v.l.unshift(f);v.l.length=Math.min(v.l.length,12);
    const rest=Math.max(0,...Object.entries(votes).filter(e=>e[0]!=num).map(e=>e[1].w));
-   if(num!=skip&&v.l.length>1&&v.w>2.2&&v.w>rest*2.5){const c=v.l.filter(x=>x.code),n=l=>c.filter(x=>x.lang==l).length,top=c[0]||v.l[0];
+   const sure=v.l.reduce((a,x)=>a+x.q,0)/v.l.length;
+   // frames come quickly and can share the same blur, so an unsure reading needs many more of them
+   if(num!=skip&&v.l.length>(sure>.7?1:sure>.5?4:9)&&v.w>2.2&&v.w>rest*2.5){const c=v.l.filter(x=>x.code),n=l=>c.filter(x=>x.lang==l).length,top=c[0]||v.l[0];
     // no set code yet: keep looking a little longer before asking
     if(c.length||v.l.length>5){skip=num;votes={};tries=0;show({...top,lang:n('j')>2*n('t')?'j':n('t')>2*n('j')?'t':null})}}}
   if(bad)say('The reader stopped with an error: '+bad.slice(0,120));else if(tries&&tries%14==0){$('#shelp').hidden=tries<28;say(['Not reading yet. Move the phone back a little if the print looks blurry.','Still looking. Tilt a shiny card so no glare covers the number.','Still not reading. Try “Take a photo”, which often focuses better.'][Math.min(2,tries/14-1)])}
-  await new Promise(r=>setTimeout(r,40))}
+  await new Promise(r=>setTimeout(r,12))}
  if(stream&&!v.isConnected)camOff()}
 // read the same spot several times with small shifts and keep the answer that comes up most clearly
 async function vote(im,[x,y,w,h],t,f){const all=[f];say('Checking the number');for(const [dx,dy,z,a] of [[.02,.03,.94,1.5],[-.02,.05,1.05,-1.5],[.03,-.04,.88,0],[0,.08,1.12,2.5],[.05,0,.82,-2.5],[-.04,-.05,1,0]]){const g=await scanner.read(im,x+(dx+(1-z)/2)*w,y+(dy+(1-z)/2)*h,w*z,h*z,sets,hasCard,t+a,[380,250]);if(g)all.push(g);

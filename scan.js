@@ -18,12 +18,18 @@ function load() {
   return net;
 }
 const relu = a => { for (let i = 0; i < a.length; i++) if (a[i] < 0) a[i] = 0; return a };
+const on = new Int32Array(1024);
 // every pixel's channels through one matrix; rows are taken every `sy`
 function point(x, h, w, l, sy = 1) {
   const { I, O } = l, W = l.w, B = l.b, hh = Math.ceil(h / sy), o = new Float32Array(hh * w * O);
   for (let y = 0, q = 0; y < hh; y++) for (let c = 0, p = y * sy * w * I; c < w; c++, p += I, q += O) {
     for (let k = 0; k < O; k++) o[q + k] = B[k];
-    for (let i = 0; i < I; i++) { const v = x[p + i]; if (v !== 0) for (let k = 0, r = i * O; k < O; k++) o[q + k] += v * W[r + k] }
+    let n = 0; for (let i = 0; i < I; i++) if (x[p + i] !== 0) on[n++] = i;
+    let i = 0; for (; i + 3 < n; i += 4) {
+      const a = on[i], b = on[i + 1], d = on[i + 2], e = on[i + 3], va = x[p + a], vb = x[p + b], vd = x[p + d], ve = x[p + e], ra = a * O, rb = b * O, rd = d * O, re = e * O;
+      for (let k = 0; k < O; k++) o[q + k] += va * W[ra + k] + vb * W[rb + k] + vd * W[rd + k] + ve * W[re + k];
+    }
+    for (; i < n; i++) { const v = x[p + on[i]], r = on[i] * O; for (let k = 0; k < O; k++) o[q + k] += v * W[r + k] }
   }
   return o;
 }
@@ -31,7 +37,8 @@ function depth(x, h, w, l, kh, kw) {
   const C = l.O, W = l.w, B = l.b, o = new Float32Array(x.length), ph = kh >> 1, pw = kw >> 1;
   for (let y = 0; y < h; y++) for (let c = 0; c < w; c++) {
     const q = (y * w + c) * C; for (let k = 0; k < C; k++) o[q + k] = B[k];
-    for (let j = 0; j < kh; j++) { const yy = y + j - ph; if (yy < 0 || yy >= h) continue; for (let i = 0; i < kw; i++) { const xx = c + i - pw; if (xx < 0 || xx >= w) continue; const p = (yy * w + xx) * C, r = (j * kw + i) * C; for (let k = 0; k < C; k++) o[q + k] += x[p + k] * W[r + k] } }
+    for (let j = 0; j < kh; j++) { const yy = y + j - ph; if (yy < 0 || yy >= h) continue; if (c >= pw && c + pw < w) { const p = (yy * w + c - pw) * C, r = j * kw * C; let i = 0; for (; i + 2 < kw; i += 3) { const p0 = p + i * C, r0 = r + i * C, p1 = p0 + C, r1 = r0 + C, p2 = p1 + C, r2 = r1 + C; for (let k = 0; k < C; k++) o[q + k] += x[p0 + k] * W[r0 + k] + x[p1 + k] * W[r1 + k] + x[p2 + k] * W[r2 + k] } continue }
+      for (let i = 0; i < kw; i++) { const xx = c + i - pw; if (xx < 0 || xx >= w) continue; const p = (yy * w + xx) * C, r = (j * kw + i) * C; for (let k = 0; k < C; k++) o[q + k] += x[p + k] * W[r + k] } }
   }
   return relu(o);
 }
@@ -90,10 +97,13 @@ export function within(o, text) {
 }
 // the last picture that was read, for checking problems
 export let seen = null;
-const pause = () => new Promise(r => setTimeout(r));
+// lets the page breathe between strips; a message is quicker than a timer
+const ch = new MessageChannel(), waiting = []; ch.port1.onmessage = () => waiting.shift()?.(); const pause = () => new Promise(r => { waiting.push(r); ch.port2.postMessage(0) });
+// where the print was last found, so the next camera frame can look there first
+let spot = null;
 // Looks for a card number in part of a picture. sets: the set list; has(set, number) says whether that card exists; tilt in degrees.
-export async function read(src, x, y, w, h, sets, has, tilt = 0, widths = [380, 250, 540]) {
-  const totals = new Set(sets.map(s => s.off)), hits = {}, found = {}; codeOnly = null;
+export async function read(src, x, y, w, h, sets, has, tilt = 0, widths = [380, 250, 540], fast = false) {
+  const totals = new Set(sets.map(s => s.off)), hits = {}, found = {}, todo = []; codeOnly = null;
   for (const W of widths) {
     const c = document.createElement('canvas'), k = W / w, HH = Math.max(H, Math.round(h * k)); c.width = W; c.height = HH;
     const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high';
@@ -103,15 +113,26 @@ export async function read(src, x, y, w, h, sets, has, tilt = 0, widths = [380, 
     g.drawImage(s, sx, sy, sw, sh, 0, 0, W, h * k); if (W == widths[0]) seen = c;
     const p = g.getImageData(0, 0, W, HH).data, a = new Float32Array(W * HH); for (let i = 0; i < a.length; i++) a[i] = p[i * 4] * .299 + p[i * 4 + 1] * .587 + p[i * 4 + 2] * .114;
     for (let top = -6; top + H <= HH + 8; top += 8) {
+      // print has many sharp left-right changes: strips with the most of them are tried first
+      let e = 0; for (let j = 10; j < 30; j++) { const y = Math.max(0, Math.min(HH - 1, top + j)) * W; for (let i = 2; i < W; i++) e += Math.min(40, Math.abs(a[y + i] - a[y + i - 2])) }
+      const near = fast && spot && spot.W == W && Math.abs(spot.top - top) < 9;
+      todo.push({ W, HH, a, top, e: e / W + (near ? 1e6 - Math.abs(spot.top - top) : 0) });
+    }
+  }
+  if (fast) { todo.sort((a, b) => b.e - a.e); todo.length = Math.min(todo.length, 11) }
+  const seenBy = {}; // how clearly each answer has been read so far
+  for (const { W, HH, a, top } of todo) {
+    if (fast) { const l = Object.values(seenBy).sort((a, b) => b - a); if (l[0] > 1.6 && !(l[1] > l[0] * .3)) break }
       const z = new Float32Array(W * H); for (let j = 0; j < H; j++) z.set(a.subarray(Math.max(0, Math.min(HH - 1, top + j)) * W, (Math.max(0, Math.min(HH - 1, top + j)) + 1) * W), j * W);
       const o = run(contrast(z, W), W), r = greedy(o), m = r.s.match(/(\d{3})\/(?:(\d{3})|(sv|sm|s|m)-p)/); await pause();
-      if (!m && r.s.length > 4) { const e = energy(o, sets, has); if (e) { const h = found[e.n + e.sets[0]] ??= { w: 0, q: 0, l: [] }; h.w += e.q; h.l.push(e) } }
+      if (!m && r.s.length > 4) { const e = energy(o, sets, has); if (e) { const h = found[e.n + e.sets[0]] ??= { w: 0, q: 0, l: [] }; h.w += e.q; h.l.push(e); seenBy[e.n] = (seenBy[e.n] || 0) + e.q; if (e.q > .6) spot = { W, top } } }
       if (!m && r.s.length > 1) codeOnly = letterSets(sets, has).find(id => plain(id) == r.s || plain(id) + 'f' == r.s) || codeOnly;
       if (!m || m[2] && !totals.has(+m[2])) continue;
       const q = r.q.slice(m.index, m.index + m[0].length).reduce((u, v) => Math.min(u, v), 0), sum = r.q.reduce((u, v) => u + v, 0) / r.q.length;
       const e = hits[m[0]] ??= { w: 0, f: -Infinity }; e.w += Math.exp(q); if (q + sum > e.f) Object.assign(e, { f: q + sum, q: Math.exp(q), o, m, before: r.s.slice(0, m.index) });
-    }
+      seenBy[m[0]] = (seenBy[m[0]] || 0) + Math.exp(q); if (q > -.5) spot = { W, top };
   }
+  if (fast && !Object.keys(seenBy).length) spot = null;
   // the same line is seen in several strips and sizes: the number seen most clearly overall wins
   const l = Object.values(hits).sort((a, b) => b.w - a.w), en = Object.values(found).sort((a, b) => b.w - a.w);
   if (en.length && (!l.length || en[0].w > l[0].w)) {
