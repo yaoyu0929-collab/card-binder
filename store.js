@@ -26,6 +26,8 @@ export function binder(uid) {
   const col = F.collection(db, 'users', uid, 'binder');
   return {
     save: (id, data) => F.setDoc(F.doc(col, id), data, { merge: true }),
+    // Erases every document in this person's binder. Finishes once the server has done it.
+    wipe: async () => Promise.all((await F.getDocsFromServer(col)).docs.map(d => F.deleteDoc(d.ref))),
     listen: (next, fail) => F.onSnapshot(col, { includeMetadataChanges: true }, next, fail)
   };
 }

@@ -25,6 +25,9 @@ In Firebase, go to **Security > Authentication > Settings > Authorized domains**
 ### 7. Bring in your cards
 Open your site, sign in, then go to **More > Restore a backup** and choose `card-binder-backup.json`. Do not upload that file to GitHub: the repository is public.
 
+## Keep a backup
+Your cards are only in your Firebase project, so save a copy now and then with **More > Save a backup**. The Goals page reminds you after 30 days.
+
 ## Changing the site later
 Upload the changed file to the same repository with the same name. Your saved cards are in Firebase, so replacing site files does not affect them. Keep your own filled-in `firebase-config.js`.
 
@@ -32,8 +35,12 @@ Upload the changed file to the same repository with the same name. Your saved ca
 |---|---|
 | `index.html` | The whole app: layout, colours and behaviour |
 | `store.js` | Sign-in and saving |
+| `scan.js` | The built-in reader for card numbers (camera or photo) |
+| `icon.png` | The icon for browser tabs and the phone home screen |
 | `firebase-config.js` | Your project's details |
 | `firestore.rules` | Database rules to paste into Firebase |
+| `pictures.json` | Which English picture stands in for a missing Japanese one |
 | `sets.json`, `cards.json`, `pokemon.json` | The card list |
+| `TCGDEX-LICENSE.txt` | The licence for the card list. Keep it |
 
 Card data comes from the TCGdex cards database (MIT licence, Copyright (c) 2021 TCGdex). Pokémon names come from PokeAPI. This is a fan-made tool, not an official Pokémon product.
