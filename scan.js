@@ -142,18 +142,24 @@ export async function read(src, x, y, w, h, sets, has, tilt = 0, widths = [380, 
   if (!l.length) return null;
   const f = identify(l[0], sets, has); if (f) f.q *= l[0].w / l.reduce((s, e) => s + e.w, 0); return f;
 }
+// the languages a set was printed in: split sets have one each, and the sets before autumn 2020 under these codes are Japanese only
+function langs(s, sets) {
+  if (sets.some(x => x != s && plain(x.id) == plain(s.id) && x.off != s.off)) return s.ja ? ['j'] : ['t'];
+  return s.ja && !s.tw && s.date < '2020-09' ? ['j'] : ['j', 't'];
+}
 // basic energy cards carry letters in place of a number, such as "M6a FIG"
 export const ENERGY = ['GRA', 'FIR', 'WAT', 'LIG', 'PSY', 'FIG', 'DAR', 'MET'];
-const plain = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+// SVHK-JP, XY1-X and XY1-Y are names used only in this site; the cards print SVHK and XY1
+const plain = s => s.replace(/-(JP|X|Y)$/, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 let ls; const letterSets = (sets, has) => ls ??= sets.map(s => s.id).filter(id => ENERGY.some(e => has(id, e)));
 // the set code when only that could be read, for sets that have energy cards
 export let codeOnly = null;
 function energy(o, sets, has) {
-  const all = []; for (const id of letterSets(sets, has)) for (const e of ENERGY) if (has(id, e)) for (const lang of ['j', 't']) all.push({ id, e, lang, s: within(o, plain(id) + (lang == 't' ? 'f' : '') + e.toLowerCase()) });
+  const all = []; for (const id of letterSets(sets, has)) for (const e of ENERGY) if (has(id, e)) for (const lang of langs(sets.find(s => s.id == id), sets)) all.push({ id, e, lang, s: within(o, plain(id) + (lang == 't' ? 'f' : '') + e.toLowerCase()) });
   all.sort((a, b) => b.s - a.s); const top = all[0]; if (!top || top.s < -6) return null;
   const other = all.find(x => x.id != top.id || x.e != top.e), twin = all.find(x => x.id == top.id && x.e == top.e && x.lang != top.lang);
   if (top.s - other.s < 2) return null;
-  return { n: top.e, total: '', sets: [top.id], lang: top.s - twin.s > 2 ? top.lang : null, code: top.id + (top.lang == 't' ? 'F' : ''), q: Math.exp(top.s / 6) };
+  return { n: top.e, total: '', sets: [top.id], lang: !twin || top.s - twin.s > 2 ? top.lang : null, code: top.id + (top.lang == 't' ? 'F' : ''), q: Math.exp(top.s / 6) };
 }
 function identify({ o, m, q, before }, sets, has) {
   const n = m[1];
@@ -163,12 +169,12 @@ function identify({ o, m, q, before }, sets, has) {
   if (m[3]) { const id = sets.map(s => s.id).find(i => i.toLowerCase() == m[3] + '-p'); return id && has(id, n) ? { n, total: m[3].toUpperCase() + '-P', sets: [id], lang: null, code: '', q } : null }
   const l = sets.filter(s => s.off == +m[2] && has(s.id, n)).map(s => s.id); if (!l.length) return null;
   const base = { n, total: m[2], q }, num = n + '/' + m[2], all = [{ id: null, s: score(o, num) }];
-  for (const id of l) { const t = plain(id); all.push({ id, lang: 'j', s: score(o, t + num) }, { id, lang: 't', s: score(o, t + 'f' + num) }) }
+  for (const id of l) for (const lang of langs(sets.find(s => s.id == id), sets)) all.push({ id, lang, s: score(o, plain(id) + (lang == 't' ? 'f' : '') + num) });
   all.sort((a, b) => b.s - a.s); const top = all[0];
   // a code that explains the picture much worse than what was actually read is not really there
   if (!top.id || top.s < score(o, before + num) - 5) return { ...base, sets: l, lang: null, code: '' };
   // how much better the best set is than any other set, and the best language than the other one
-  const other = all.find(e => e.id != top.id), twin = all.find(e => e.id == top.id && e.lang != top.lang);
+  const same = l.filter(id => plain(id) == plain(top.id)), other = all.find(e => !same.includes(e.id)), twin = all.find(e => e.id == top.id && e.lang != top.lang);
   if (top.s - other.s < 2.5) return { ...base, sets: l, lang: null, code: '' };
-  return { ...base, sets: [top.id], lang: top.s - twin.s > 2.5 ? top.lang : null, code: top.id + (top.lang == 't' ? 'F' : '') };
+  return { ...base, sets: same, lang: !twin || top.s - twin.s > 2.5 ? top.lang : null, code: top.id.replace(/-(JP|X|Y)$/, '') + (top.lang == 't' ? 'F' : '') };
 }

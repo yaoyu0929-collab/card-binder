@@ -126,12 +126,12 @@ const ENJ={GRA:'草',FIR:'炎',WAT:'水',LIG:'雷',PSY:'超',FIG:'闘',DAR:'悪'
 const shop=c=>{const s=S[c.s];if(!s||!(s.ja||c.ja))return '';const e=s.era,sp=M[c.d[0]]?.ja||'',num=/^\d+$/.test(c.n);let q='';
  if(/^(PMCG|neo)$/.test(e))q=sp&&sp+' 旧裏';
  else if(/^(PCG|ADV|e|VS|web)$/.test(e))return pokeka(c);
- else if(ENJ[c.n])q=c.s+' 基本'+ENJ[c.n]+'エネルギー';
+ else if(ENJ[c.n])q=c.s.replace('-JP','')+' 基本'+ENJ[c.n]+'エネルギー';
  else if(/^[RGB]$/.test(c.n))q=c.s+' ミュウ '+c.n+'/RGB';
  else if(!num)return '';
  else if(c.s=='SV-P')q=c.n+'/SV-P';
  else if(/-P$/.test(c.s))q=c.ja&&c.ja+' '+c.n+'/'+c.s;
- else if(/^(M|SV|S)$/.test(e))q=c.s+' '+no(c);
+ else if(/^(M|SV|S)$/.test(e))q=c.s.replace('-JP','')+' '+no(c);
  else q=(c.ja||sp).replace(/（.*?）/g,'')+' '+no(c);
  return q&&'https://www.cardrush-pokemon.jp/product-list?'+new URLSearchParams({keyword:q,Submit:'検索'})};
 const pokeka=c=>{const s=S[c.s];if(!s?.ja||/^(PMCG[156]|BW8a)$/i.test(c.s)||scanner.ENERGY.includes(c.n))return '';return 'https://web.pokeka.app/sets/'+c.s.toLowerCase().replace(/^(sm\d)p$/,'$1plus').replace(/^(web|vs)1$/,'$1')+(s.off&&/^\d+$/.test(c.n)?'?card='+encodeURIComponent(no(c))+'#set-cards':'')};
@@ -228,7 +228,7 @@ more(){return `<div class="w"><div class="tools" style="grid-template-columns:1f
  <h2 class="sec">備份與還原</h2><p class="s" style="padding:4px 0 10px">備份包含你的卡牌、願望清單和目標。還原時，只會改回檔案裡有的卡，其他卡不受影響。</p><p id="bk" style="padding-bottom:10px;font-weight:500">${bk()}</p><div class="row" style="margin:0"><button type="button" class="btn b" data-do="backup">儲存備份</button><button type="button" class="btn b" data-do="restore">還原備份</button></div><input type="file" id="rf" accept=".json,application/json" hidden aria-label="備份檔">
  <h2 class="sec">帳號</h2><p class="s" style="padding:4px 0 10px">目前登入：${esc(me?.email||me?.displayName||'')}</p><button type="button" class="btn b" data-do="out">登出</button>
  <h2 class="sec">刪除我的資料</h2><p class="s" style="padding:4px 0 10px">從資料庫清除你的卡牌、張數、願望清單、目標和設定，而且無法復原。之後你仍然可以登入，從空的收藏冊重新開始。</p><button type="button" class="btn b" data-do="wipe" id="wp">刪除我的資料</button><div id="wq" hidden><p style="font-weight:500;padding-bottom:10px">確定要永久刪除收藏冊裡的所有資料嗎？</p><div class="row" style="margin:0"><button type="button" class="btn b" data-do="backup">先備份</button><button type="button" class="btn" style="background:#b3261e;color:#fff" data-do="wipeyes">確定，全部刪除</button><button type="button" class="btn b" data-do="wipeno">取消</button></div></div>
- <h2 class="sec">關於卡牌清單</h2><p class="s" style="padding-bottom:20px">共 ${sets.length} 個系列、${cards.length.toLocaleString()} 張卡。資料大多來自開放的 <a href="https://github.com/tcgdex/cards-database">TCGdex 資料庫</a>（2026 年 12 月 22 日版本）。圖片由 TCGdex 提供，有些卡沒有圖片。日版和中文版的 SV-P 特典卡編號不同，所以分成兩個系列。XY3、M7 和 SGI 是 2027 年 1 月 1 日依日本卡店和玩家整理的清單加入的。較新的日版卡如果沒有圖片，會改用對應的英文版圖片，但只在確定是同一張時才顯示。只有日版的卡，中文名稱使用寶可夢的官方譯名。部分系列的高稀有度卡，稀有度是依編號順序推算，或參考日本卡店的清單。是否為相同插圖，是依繪師、數值和稀有度判斷，可能有少數錯誤；遇到時請打開那張卡，選「各版本分開計算」。這是粉絲自製的工具，不是寶可夢官方產品。</p></div>`}
+ <h2 class="sec">關於卡牌清單</h2><p class="s" style="padding-bottom:20px">共 ${sets.length} 個系列、${cards.length.toLocaleString()} 張卡。資料大多來自開放的 <a href="https://github.com/tcgdex/cards-database">TCGdex 資料庫</a>（2026 年 12 月 22 日版本）。圖片由 TCGdex 提供，有些卡沒有圖片。日版和中文版的 SV-P 特典卡編號不同，所以分成兩個系列。SVHK 也因為同樣原因分開，日版是 SVHK-JP。XY1、XY3、S2a、SGI、SVI、SVM、SVHK-JP 和 M7 是 2027 年 1 月 1 日依卡店和玩家整理的清單加入的，這些卡大多沒有圖片。較新的日版卡如果沒有圖片，會改用對應的英文版圖片，但只在確定是同一張時才顯示。只有日版的卡，中文名稱使用寶可夢的官方譯名。部分系列的高稀有度卡，稀有度是依編號順序推算，或參考日本卡店的清單。是否為相同插圖，是依繪師、數值和稀有度判斷，可能有少數錯誤；遇到時請打開那張卡，選「各版本分開計算」。這是粉絲自製的工具，不是寶可夢官方產品。</p></div>`}
 };
 const controls=p=>`<div class="tools"><div class="lab">加入版本${seg('lang',[['j',LN.j],['t',LN.t]],lang())}</div><div class="lab">點一下${seg('mode',[['have','加入'],['want','想要'],['info','詳情']],ui.mode)}</div><div class="lab">顯示${seg('show',[['all','全部'],['miss','缺少'],['got','已有']],ui.show)}</div>${p?`<button type="button" class="btn b" data-preset="${esc(p)}">依稀有度、屬性等篩選</button>`:''}`;
 const showing=p=>ui.show=='all'||(ui.show=='got')==p.some(has);
@@ -296,7 +296,7 @@ function energyList(id){found={n:'',total:'',sets:[id],lang:null,code:''};const 
 // jumps to a screen that shows the card and asks whether to add it
 function show(f){found=f;say('');const d=$('#sdlg'),open=h=>{d.innerHTML=h;d.scrollTop=0;if(!d.open)d.showModal()};
  // without the set code the number alone can belong to a set that is not in the list, so the user confirms it
- if(f.sets.length>1||!f.code&&!f.ok&&/^\d+$/.test(f.total))return open(`<h2>${f.sets.length>1?'是哪一個系列？':'是這張卡嗎？'}</h2><p class="s">已讀到編號 ${esc(f.n+'/'+f.total)}，但沒讀到系列代號。請對照卡片上的名稱。如果不符合，這張卡可能不在清單裡，可以到「更多」自行新增。</p>${f.sets.map(s=>{const c=K[s+'~'+f.n];return `<button type="button" class="li" data-sset="${esc(s)}"><span><b>${esc(s)}</b> ${esc(c.ja||c.tw)}<br><span class="s">${esc(tw(c))}</span></span></button>`}).join('')}<div class="row"><button type="button" class="btn b" data-do="snext">都不是</button></div>`);
+ if(f.sets.length>1||!f.code&&!f.ok&&/^\d+$/.test(f.total))return open(`<h2>${f.sets.length>1?'是哪一個系列？':'是這張卡嗎？'}</h2><p class="s">${f.code?`代號 ${esc(f.code)} 有兩個系列，編號相同。`:`已讀到編號 ${esc(f.n+'/'+f.total)}，但沒讀到系列代號。`}請對照卡片上的名稱。如果不符合，這張卡可能不在清單裡，可以到「更多」自行新增。</p>${f.sets.map(s=>{const c=K[s+'~'+f.n];return `<button type="button" class="li" data-sset="${esc(s)}"><span><b>${esc(s)}</b> ${esc(c.ja||c.tw)}<br><span class="s">${esc(tw(c))}</span></span></button>`}).join('')}<div class="row"><button type="button" class="btn b" data-do="snext">都不是</button></div>`);
  const c=K[f.sets[0]+'~'+f.n],have=['j','t'].filter(l=>rec(c)[l]);
  const how=f.lang=='t'?`判斷為中文版，因為代號「${f.code}」裡有 F。`:f.lang=='j'?`判斷為日版，因為代號「${f.code}」後面沒有 F。`:'無法判斷語言。請選擇你手上的版本。';
  const again=l=>rec(c)[l]?`，第 ${rec(c)[l]+1} 張（重複）`:'',b=(l,main)=>`<button type="button" class="btn${main?'':' b'}" data-sadd="${l}">加入${LN[l]}${again(l)}</button>`,o=f.lang=='t'?['t','j']:['j','t'];
