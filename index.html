@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Card binder</title>
-<meta name="description" content="Track a Pokémon card collection by set and by Pokémon.">
+<title>寶可夢卡牌收藏冊</title>
+<meta name="description" content="依系列和寶可夢記錄你的寶可夢卡牌收藏。">
 <meta name="robots" content="noindex">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<meta name="apple-mobile-web-app-title" content="Card binder">
+<meta name="apple-mobile-web-app-title" content="卡牌收藏冊">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#16151d);--ink:light-dark(#1b1722,#f4f1fa);--soft:light-dark(#645e70,#aaa4b8);--line:light-dark(#dcd7e4,#393545);--pocket:light-dark(#f3f1f7,#22202c);--have:#ffd23f;--want:#ff7a59;--on:#1b1722}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,"Hiragino Sans","PingFang TC","Noto Sans TC","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
-h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.08}h2{font-size:22px;line-height:1.2}small,.s{font-size:14px;color:var(--soft)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.2}h2{font-size:22px;line-height:1.2}small,.s{font-size:14px;color:var(--soft)}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0}a{color:inherit}
 :focus-visible{outline:3px solid light-dark(#3c5bd8,#9db2ff);outline-offset:2px}
 .w{max-width:1000px;margin:auto;padding:0 16px}.btn{min-height:44px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:500;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}.btn.b{background:var(--pocket);color:var(--ink)}
@@ -31,9 +31,9 @@ header,.top{display:flex;align-items:center;min-height:52px;padding:4px 16px;fon
 .c0{background:#ffd23f}.c1{background:#67bdea}.c2{background:#a897f0}.c3{background:#ff9274}.c4{background:#7fd1a5}
 .stats{display:flex;flex-wrap:wrap;gap:4px 28px;padding:18px 0 20px}.stats b{font-size:26px;margin-right:6px}
 </style>
-<header>Card binder<a class="btn b" href="#scan" style="margin-left:auto;margin-right:8px">Scan</a><a class="btn b" href="#find">Find</a></header>
+<header>卡牌收藏冊<a class="btn b" href="#scan" style="margin-left:auto;margin-right:8px">掃描</a><a class="btn b" href="#find">搜尋</a></header>
 <div id="note" role="status" hidden></div>
-<main id="v"><div class="w" style="padding-top:30px"><h1>Opening your binder</h1><p class="s" id="load">Loading the card list</p></div></main>
+<main id="v"><div class="w" style="padding-top:30px"><h1>正在開啟收藏冊</h1><p class="s" id="load">正在載入卡牌清單</p></div></main>
 <style>
 nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
 nav a{min-height:58px;display:grid;place-items:center;align-content:center;font-size:13px;text-decoration:none;color:var(--soft);gap:3px}nav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}nav a[aria-current]{color:var(--ink);font-weight:700}
@@ -63,16 +63,16 @@ dialog{border:0;border-radius:16px 16px 0 0;margin:auto auto 0;width:100%;max-wi
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}form{display:grid;gap:12px;padding:12px 0}label{display:grid;gap:5px;font-size:15px}
 #toast{position:fixed;z-index:9;left:50%;translate:-50%;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);border-radius:10px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;min-height:48px;width:max-content;max-width:calc(100vw - 32px)}#toast button{min-height:44px;padding:0 12px;font-weight:700;text-decoration:underline}
 </style>
-<nav aria-label="Main">
-<a href="#goals"><svg viewBox="0 0 24 24"><path d="M6 21V4h12l-3 4 3 4H6"/></svg>Goals</a>
-<a href="#sets"><svg viewBox="0 0 24 24"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Sets</a>
-<a href="#pokemon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>Pokémon</a>
-<a href="#wishlist"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg>Wishlist</a>
-<a href="#more"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>More</a>
+<nav aria-label="主選單">
+<a href="#goals"><svg viewBox="0 0 24 24"><path d="M6 21V4h12l-3 4 3 4H6"/></svg>目標</a>
+<a href="#sets"><svg viewBox="0 0 24 24"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>系列</a>
+<a href="#pokemon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>寶可夢</a>
+<a href="#wishlist"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg>願望清單</a>
+<a href="#more"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>更多</a>
 </nav>
-<div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
-<dialog id="dlg" aria-label="Card details"></dialog>
-<dialog id="sdlg" aria-label="Add this card?"></dialog>
+<div id="toast" role="status" hidden><span></span><button type="button">復原</button></div>
+<dialog id="dlg" aria-label="卡牌詳情"></dialog>
+<dialog id="sdlg" aria-label="要加入這張卡嗎？"></dialog>
 <script type="module">
 import * as store from "./store.js";
 import * as scanner from "./scan.js";
@@ -80,29 +80,29 @@ import * as scanner from "./scan.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const LN={j:'日版',t:'中文版'};
-const ERA={M:'Mega Evolution',SV:'Scarlet & Violet 朱&紫',S:'Sword & Shield 劍&盾',SM:'Sun & Moon',XY:'XY',BW:'Black & White',PCG:'PCG (2004 to 2006)',ADV:'ADV (2003)',e:'e-Card (2001 to 2002)',web:'web (2001)',VS:'VS (2001)',neo:'neo (1999 to 2001)',PMCG:'Original (1996 to 1998)'};
+const ERA={M:'MEGA 超級進化',SV:'朱&紫',S:'劍&盾',SM:'太陽&月亮',XY:'XY',BW:'黑&白',PCG:'PCG（2004–2006 年）',ADV:'ADV（2003 年）',e:'e 卡（2001–2002 年）',web:'web（2001 年）',VS:'VS（2001 年）',neo:'neo（2000–2001 年）',PMCG:'初代（1996–1999 年）'};
 let V={},sets=[],cards=[],mons=[],S={},K={},A={},bySet={},byDex={},byArt={},M={};
 let EN={},gated=false,me=null,ui={mode:'have',show:'all'};
 
 /* ---------- saved data (store.js does the sending) ---------- */
 const D={},pend={};let col=null,ready=false,timer=null;
 const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]=='object'?merge(o[k]||{},b[k]):b[k];return o};
-const note=(t,retry)=>{const n=$('#note');n.hidden=!t;n.textContent=t||'';if(retry){const b=document.createElement('button');b.textContent='Try again';b.onclick=()=>{note('');Object.keys(pend).forEach(flush)};n.append(b)}};
+const note=(t,retry)=>{const n=$('#note');n.hidden=!t;n.textContent=t||'';if(retry){const b=document.createElement('button');b.textContent='再試一次';b.onclick=()=>{note('');Object.keys(pend).forEach(flush)};n.append(b)}};
 function save(id,patch){D[id]=merge(D[id]||{},patch);pend[id]=merge(pend[id]||{},patch);clearTimeout(timer);timer=setTimeout(()=>Object.keys(pend).forEach(flush),400);paint()}
 function flush(id){if(!col||!ready||!pend[id])return;const p=pend[id];delete pend[id];
  // resolves once the server has it; offline it waits on the device and goes out later
- col.save(id,p).catch(e=>{pend[id]=merge(p,pend[id]||{});note(e?.code=='permission-denied'?'The database refused to save. Check the rules in step 4 of the README. ':'Your last changes are not saved yet. ',true)})}
+ col.save(id,p).catch(e=>{pend[id]=merge(p,pend[id]||{});note(e?.code=='permission-denied'?'資料庫拒絕儲存。請檢查 README 步驟 4 的規則。':'最近的變更還沒儲存。',true)})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Object.keys(pend).forEach(flush)});
 function connect(id){
- const slow=setTimeout(()=>note('Your saved cards have not loaded yet. Changes will save once they do.'),10000);
+ const slow=setTimeout(()=>note('你的收藏還沒載入完成，載入後才會儲存變更。'),10000);
  col=store.binder(id);
  col.listen(q=>{if(q.metadata.fromCache&&q.empty&&!ready)return;const live=new Set();
    for(const d of q.docs){live.add(d.id);D[d.id]=merge(d.data(),pend[d.id]||{})}
    for(const k in D)if(!live.has(k))D[k]=pend[k]||{};
-   const first=!ready;ready=true;clearTimeout(slow);if($('#note').textContent.startsWith('Your saved'))note('');
+   const first=!ready;ready=true;clearTimeout(slow);if($('#note').textContent.startsWith('你的收藏還沒'))note('');
    Object.keys(pend).forEach(flush);custom();
    if(first||!$('#v form')&&/^#?(goals|wishlist)?$/.test(location.hash))render();else paint()},
-  e=>{clearTimeout(slow);note(e?.code=='permission-denied'?'The database refused to open your binder. Check the rules in step 4 of the README.':'The connection to your saved cards was lost. Reload before adding more.')})}
+  e=>{clearTimeout(slow);note(e?.code=='permission-denied'?'資料庫拒絕開啟你的收藏冊。請檢查 README 步驟 4 的規則。':'與收藏資料的連線中斷了。請先重新整理，再繼續加卡。')})}
 
 /* ---------- card index ---------- */
 const add=c=>{c.key=c.s+'~'+c.n;K[c.key]=c;(bySet[c.s]??=[]).push(c);for(const d of c.d)(byDex[d]??=[]).push(c);(byArt[c.a]??=[]).push(c)};
@@ -117,9 +117,9 @@ const qty=c=>(rec(c).j||0)+(rec(c).t||0);
 const has=c=>count()=='any'?qty(c)>0:(rec(c)[count()]||0)>0;
 const put=(c,p)=>save('s_'+c.s,{c:{[c.n]:p}});
 const inMain=c=>{const s=S[c.s];return !s?.off||/^\d+$/.test(c.n)&&+c.n<=s.off};
-const no=c=>c.s=='custom'?c.num||'No number':c.n+(S[c.s].off&&/^\d+$/.test(c.n)?'/'+String(S[c.s].off).padStart(3,'0'):'');
-const setName=c=>c.s=='custom'?c.label||'Added by you':c.s;
-const bk=()=>{const t=D.prefs?.saved;if(!t)return 'No backup saved yet';const n=Math.floor((Date.now()-t)/864e5);return 'Last backup: '+(n<1?'today':n==1?'yesterday':n+' days ago')};
+const no=c=>c.s=='custom'?c.num||'沒有編號':c.n+(S[c.s].off&&/^\d+$/.test(c.n)?'/'+String(S[c.s].off).padStart(3,'0'):'');
+const setName=c=>c.s=='custom'?c.label||'自行新增':c.s;
+const bk=()=>{const t=D.prefs?.saved;if(!t)return '還沒有備份過';const n=Math.floor((Date.now()-t)/864e5);return '上次備份：'+(n<1?'今天':n==1?'昨天':n+' 天前')};
 // Pokeka Tracker's set pages; a few old sets have no page of their own there
 // Price links only open a shop search for the person. Card Rush does not allow programs to collect its prices.
 const ENJ={GRA:'草',FIR:'炎',WAT:'水',LIG:'雷',PSY:'超',FIG:'闘',DAR:'悪',MET:'鋼'};
@@ -144,14 +144,14 @@ const goalList=()=>Object.entries(D.goals?.g||{}).filter(x=>x[1]).sort((a,b)=>a[
 const units=g=>g.startsWith('set-')?(bySet[g.slice(4)]||[]).filter(inMain).map(c=>[c]):arts(g.slice(4));
 const done=u=>u.filter(p=>p.some(has)).length;
 const doneIn=(u,l)=>u.filter(p=>p.some(c=>rec(c)[l]>0)).length;
-const split=u=>`${LN.j} ${doneIn(u,'j')}, ${LN.t} ${doneIn(u,'t')}`;
-const title=g=>{if(g.startsWith('set-')){const s=S[g.slice(4)];return s&&{h:sName(s),s:s.id+(s.tw&&s.ja?' '+s.tw:'')+', main numbered cards'}}const m=M[g.slice(4)];return m&&{h:m.en+' '+m.tw,s:m.ja+', different artworks'}};
+const split=u=>`${LN.j} ${doneIn(u,'j')}，${LN.t} ${doneIn(u,'t')}`;
+const title=g=>{if(g.startsWith('set-')){const s=S[g.slice(4)];return s&&{h:sName(s),s:s.id+(s.tw&&s.ja?' '+s.tw:'')+'，主要編號卡'}}const m=M[g.slice(4)];return m&&{h:m.tw,s:m.ja+' '+m.en+'，不同插圖'}};
 const tint=g=>{const m={'set-M6a':3,'mon-25':0,'mon-7':1,'mon-214':2};return 'c'+(m[g]??[...g].reduce((a,c)=>a+c.charCodeAt(),0)%5)};
 
 /* ---------- pieces ---------- */
 const seg=(id,opts,cur)=>`<div class="seg" data-seg="${id}">${opts.map(o=>`<button type="button" data-v="${o[0]}" aria-pressed="${o[0]==cur}">${o[1]}</button>`).join('')}</div>`;
 const inp=(id,ph,x='')=>`<input id="${id}" value="${esc(V[id]||'')}" placeholder="${esc(ph)}" ${x}>`;
-const tile=(p,mon)=>{const c=p[0];return `<div class="tw"><button type="button" class="t" data-p="${esc(p.map(x=>x.key).join(' '))}">${pic(c,'low')}<span class="n">${c.rc?`<b>${esc(c.rc)}</b>`:''}${esc(mon?setName(c):no(c))}</span>${mon?`<span class="z">${esc(no(c))}${p.length>1?`, +${p.length-1} reprint${p.length>2?'s':''}`:''}</span>`:''}<span class="j">${esc(c.ja||c.tw)}</span>${c.ja&&tw(c)?`<span class="z">${esc(tw(c))}</span>`:''}<span class="q"></span></button><button type="button" class="mi" data-m="${esc(c.key)}" aria-label="Remove one copy of ${esc((c.ja||c.tw)+' '+no(c))}" hidden>−</button></div>`};
+const tile=(p,mon)=>{const c=p[0];return `<div class="tw"><button type="button" class="t" data-p="${esc(p.map(x=>x.key).join(' '))}">${pic(c,'low')}<span class="n">${c.rc?`<b>${esc(c.rc)}</b>`:''}${esc(mon?setName(c):no(c))}</span>${mon?`<span class="z">${esc(no(c))}${p.length>1?`，另有 ${p.length-1} 個再版`:''}</span>`:''}<span class="j"${c.ja?' lang="ja"':''}>${esc(c.ja||c.tw)}</span>${c.ja&&tw(c)?`<span class="z">${esc(tw(c))}</span>`:''}<span class="q"></span></button><button type="button" class="mi" data-m="${esc(c.key)}" aria-label="減少一張 ${esc((c.ja||c.tw)+' '+no(c))}" hidden>−</button></div>`};
 // card pictures come straight from TCGdex; a card without one falls back to text
 const noPic=new Set(),pics=()=>D.prefs?.pics!==0;
 // Rule: no picture is better than a wrong one. Sets listed here have wrong Japanese pictures at the source, so only checked English matches are shown.
@@ -165,7 +165,7 @@ document.addEventListener('load',e=>{const n=$('#ennote');if(n&&e.target.classLi
 const prints=el=>el.dataset.p.split(' ').map(k=>K[k]).filter(Boolean);
 function paint(){
  for(const t of $$('.t')){const p=prints(t),q=p.reduce((a,c)=>{const r=rec(c);a.j+=r.j||0;a.t+=r.t||0;return a},{j:0,t:0});t.classList.toggle('h',q.j+q.t>0);t.classList.toggle('zh',q.t>0&&!q.j);t.classList.toggle('both',q.t>0&&q.j>0);t.classList.toggle('w1',p.some(c=>rec(c).w));t.nextElementSibling.hidden=!(ui.mode=='have'&&p.length==1&&rec(p[0])[lang()]&&!/^#(wishlist|find)$/.test(location.hash));t.querySelector('.q').textContent=['j','t'].filter(k=>q[k]).map(k=>LN[k]+(q[k]>1?' ×'+q[k]:'')).join(' ')}
- for(const e of $$('[data-prog]')){const u=units(e.dataset.prog),d=done(u);const n=e.querySelector('.pn'),b=e.querySelector('.bar i'),l=e.querySelector('.left');if(n)n.textContent=d;if(b)b.style.width=(u.length?d/u.length*100:0)+'%';if(l)l.textContent=d==u.length?'Complete':u.length-d+' to go';for(const x of ['j','t']){const o=e.querySelector('.l'+x);if(o)o.textContent=doneIn(u,x)}}
+ for(const e of $$('[data-prog]')){const u=units(e.dataset.prog),d=done(u);const n=e.querySelector('.pn'),b=e.querySelector('.bar i'),l=e.querySelector('.left');if(n)n.textContent=d;if(b)b.style.width=(u.length?d/u.length*100:0)+'%';if(l)l.textContent=d==u.length?'已收集完成':'還差 '+(u.length-d)+' 張';for(const x of ['j','t']){const o=e.querySelector('.l'+x);if(o)o.textContent=doneIn(u,x)}}
 }
 /* ---------- card search: every word must match the number, set, name, illustrator or rarity ---------- */
 const norm=t=>String(t??'').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt()+96));
@@ -181,9 +181,9 @@ const F0={own:'all',lng:'any',rar:[],typ:[],set:'',kind:'',stage:'',reg:'',mon:0
 const RAR=['C','U','R','RR','RRR','ACE','K','A','Holo','Shining','Classic','CHR','CSR','AR','S','SSR','SR','MA','HR','SAR','UR','Secret','BWR','FUR','MUR','RGB','Promo','none'];
 const RSHOW=['SAR','MUR','UR','SR','AR','MA','RRR','RR','R','U','C','ACE','HR','CSR','CHR','SSR','S','BWR','FUR','RGB','K','A','Promo','Classic','Holo','Shining','Secret','none'];
 const TYPE={Grass:['草','#4ea85a'],Fire:['火','#e8542f'],Water:['水','#3b95d6'],Lightning:['雷','#e9b800'],Psychic:['超','#9a5bbd'],Fighting:['鬥','#b9632d'],Darkness:['惡','#3d4a57'],Metal:['鋼','#8b99a5'],Dragon:['龍','#a98a1f'],Fairy:['妖','#e079ac'],Colorless:['無色','#b9b2a8']};
-const KIND=[['','Any'],['Pokemon','Pokémon'],['rule','Pokémon ex, V, GX, EX'],['Supporter','Supporter'],['Item','Item'],['Tool','Pokémon Tool'],['Stadium','Stadium'],['Trainer','Other Trainer cards'],['Energy','Energy']];
+const KIND=[['','不限'],['Pokemon','寶可夢'],['rule','寶可夢 ex、V、GX、EX'],['Supporter','支援者'],['Item','物品'],['Tool','寶可夢道具'],['Stadium','競技場'],['Trainer','其他訓練家卡'],['Energy','能量']];
 const isRule=c=>c.k=='P'&&(/(ex|EX|GX|V|VMAX|VSTAR)$/.test(c.ja||c.tw)||/V-UNION/.test(c.ja));
-const SORT=[['best','Best match, newest first'],['old','Oldest first'],['rare','Rarest first'],['dex','Pokédex number'],['num','Card number'],['many','Most copies']];
+const SORT=[['best','預設（最新）'],['old','最舊優先'],['rare','最稀有優先'],['dex','圖鑑編號'],['num','卡牌編號'],['many','張數最多']];
 const nF=()=>F.rar.length+F.typ.length+['own','lng','set','kind','stage','reg','mon'].filter(k=>F[k]!=F0[k]).length;
 const own=c=>F.lng=='any'?qty(c):rec(c)[F.lng]||0;
 const pass=c=>{const q=own(c);if(F.own=='have'&&!q||F.own=='miss'&&q||F.own=='dup'&&q<2)return false;
@@ -195,48 +195,48 @@ function matches(){const q=(V.qc||'').trim();if(!q&&!nF()&&F.sort=='best')return
  const by={old:(a,b)=>when(a)<when(b)?-1:when(a)>when(b)?1:0,rare:(a,b)=>rk(b)-rk(a),dex:(a,b)=>(a.d[0]||9999)-(b.d[0]||9999),num:(a,b)=>num(a)-num(b),many:(a,b)=>own(b)-own(a)}[F.sort];return by?l.sort(by):l}
 const opts=(l,cur)=>l.map(([v,t])=>`<option value="${esc(v)}"${v==cur?' selected':''}>${esc(t)}</option>`).join('');
 const pick=(k,label,l)=>`<label>${label}<select data-f="${k}">${opts(l,F[k])}</select></label>`;
-const summary=()=>{const n=nF();return n?n+(n==1?' filter on':' filters on'):'None on'};
+const summary=()=>{const n=nF();return n?'已選 '+n+' 項':'未選'};
 const chips=(k,l)=>`<div class="chips" data-chips="${k}">${l.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${F[k].includes(v)}">${t}</button>`).join('')}</div>`;
 function panel(){const has=new Set(Object.values(K).map(c=>c.rc||'none'));
- return `${seg('own',[['all','All'],['have','Have'],['miss','Missing'],['dup','重複']],F.own)}${seg('lng',[['any','Either'],['j','日版'],['t','中文版']],F.lng)}<details class="flt"${fopen?' open':''}><summary>Filters<span id="fsum">${summary()}</span></summary><div class="fb"><div><h3>Rarity</h3>${chips('rar',RSHOW.filter(x=>has.has(x)).map(x=>[x,x=='none'?'Not listed':x]))}</div><div><h3>Type</h3>${chips('typ',Object.entries(TYPE).map(([k,[z,c]])=>[k,`<i style="background:${c}"></i>${k} ${z}`]))}</div>
- <div class="sel">${pick('set','Set',[['','Any'],...sets.map(s=>[s.id,s.id+' '+sName(s)])])}${pick('kind','Kind of card',KIND)}${pick('stage','Stage',[['','Any'],['B','Basic 基礎'],['1','Stage 1 1階進化'],['2','Stage 2 2階進化'],['V','VMAX, VSTAR and others']])}${pick('reg','Regulation mark',[['','Any'],...[...new Set(Object.values(K).map(c=>c.rg))].filter(Boolean).sort().reverse().map(x=>[x,x])])}${pick('sort','Sort by',SORT)}</div>
- <div class="row" style="margin:0"><button type="button" class="btn" data-do="fshow">Show results</button><button type="button" class="btn b" data-do="fclear">Clear all filters</button></div></div></details>`}
-function results(){const l=matches(),m=F.mon&&M[F.mon];const tag=m?`<p style="margin-bottom:8px"><button type="button" class="btn b" data-do="fmon">Only ${esc(m.en+' '+m.tw)}. Tap to remove</button></p>`:'';
- if(!l)return '<p class="s">Type what is printed on the card, such as its number, set code, name or illustrator, or choose filters above. You can combine them.</p>';
- if(!l.length)return tag+'<p>No card matches all of that. Remove a filter or use fewer words.</p>';
- const h=l.filter(own).length;return tag+`<p class="s">${l.length.toLocaleString()} ${l.length==1?'card':'cards'}, you have ${h.toLocaleString()}. Tap one to change it.</p><div class="row" style="margin-top:8px"><button type="button" class="btn b" data-do="fcopy">Copy this list</button></div><div class="grid">${l.slice(0,limit).map(c=>tile([c],1)).join('')}</div>${l.length>limit?`<button type="button" class="btn" style="width:100%;margin-bottom:20px" data-do="fmore">Show ${Math.min(60,l.length-limit)} more</button>`:''}`}
+ return `${seg('own',[['all','全部'],['have','已有'],['miss','缺少'],['dup','重複']],F.own)}${seg('lng',[['any','不限'],['j','日版'],['t','中文版']],F.lng)}<details class="flt"${fopen?' open':''}><summary>篩選<span id="fsum">${summary()}</span></summary><div class="fb"><div><h3>稀有度</h3>${chips('rar',RSHOW.filter(x=>has.has(x)).map(x=>[x,x=='none'?'未標示':x]))}</div><div><h3>屬性</h3>${chips('typ',Object.entries(TYPE).map(([k,[z,c]])=>[k,`<i style="background:${c}"></i>${z}`]))}</div>
+ <div class="sel">${pick('set','系列',[['','不限'],...sets.map(s=>[s.id,s.id+' '+sName(s)])])}${pick('kind','卡牌種類',KIND)}${pick('stage','進化階段',[['','不限'],['B','基礎'],['1','1階進化'],['2','2階進化'],['V','VMAX、VSTAR 等']])}${pick('reg','賽制標記',[['','不限'],...[...new Set(Object.values(K).map(c=>c.rg))].filter(Boolean).sort().reverse().map(x=>[x,x])])}${pick('sort','排序',SORT)}</div>
+ <div class="row" style="margin:0"><button type="button" class="btn" data-do="fshow">顯示結果</button><button type="button" class="btn b" data-do="fclear">清除所有篩選</button></div></div></details>`}
+function results(){const l=matches(),m=F.mon&&M[F.mon];const tag=m?`<p style="margin-bottom:8px"><button type="button" class="btn b" data-do="fmon">只顯示${esc(m.tw)}，點一下取消</button></p>`:'';
+ if(!l)return '<p class="s">輸入卡牌上印的內容，例如編號、系列代號、名稱或繪師，也可以用上面的篩選。兩種可以一起用。</p>';
+ if(!l.length)return tag+'<p>沒有符合所有條件的卡。請取消一些篩選，或減少關鍵字。</p>';
+ const h=l.filter(own).length;return tag+`<p class="s">共 ${l.length.toLocaleString()} 種卡，你有 ${h.toLocaleString()} 種。點卡片可以修改。</p><div class="row" style="margin-top:8px"><button type="button" class="btn b" data-do="fcopy">複製這份清單</button></div><div class="grid">${l.slice(0,limit).map(c=>tile([c],1)).join('')}</div>${l.length>limit?`<button type="button" class="btn" style="width:100%;margin-bottom:20px" data-do="fmore">再顯示 ${Math.min(60,l.length-limit)} 張</button>`:''}`}
 const refind=keep=>{if(!keep)limit=60;$('#res').innerHTML=results();const e=$('#fsum');if(e)e.textContent=summary();paint()};
 const V_={
-find(){return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>Find cards</h1>${inp('qc','030/103, SV2a 7, 皮卡丘 or SAR','type="search" aria-label="Search cards" autocomplete="off"')}${panel()}</div><div id="res">${results()}</div></div>`},
-scan(){return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>Scan a card</h1><p class="s">Put the small print in the card's bottom-left corner inside the yellow box, for example “SV2a 007/165” or “M6a FIG”. Move closer or further until it looks sharp. The card opens by itself once it is read.</p><div class="cam" id="cam"><button type="button" class="btn" data-do="camon">Start camera</button></div><p id="sst" role="status"></p><div id="sen" hidden></div><div id="shelp" hidden><button type="button" class="btn b" data-do="shot">Save what the camera sees</button></div><div class="row" style="margin:0"><button type="button" class="btn b" data-do="snap">Take a photo</button><button type="button" class="btn b" data-do="photo">Choose a photo</button><a class="btn b" href="#find">Type it instead</a></div><input type="file" id="sf" accept="image/*" hidden aria-label="Photo of a card"><input type="file" id="sc" accept="image/*" capture="environment" hidden aria-label="Take a photo of a card"></div><div id="slog"></div></div>`},
+find(){return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>搜尋卡牌</h1>${inp('qc','030/103、SV2a 7、皮卡丘 或 SAR','type="search" aria-label="搜尋卡牌" autocomplete="off"')}${panel()}</div><div id="res">${results()}</div></div>`},
+scan(){return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>掃描卡牌</h1><p class="s">把卡片左下角的小字放進黃色框內，例如「SV2a 007/165」或「M6a FIG」。前後移動手機，直到字看起來清楚。讀到後會自動顯示那張卡。</p><div class="cam" id="cam"><button type="button" class="btn" data-do="camon">開啟相機</button></div><p id="sst" role="status"></p><div id="sen" hidden></div><div id="shelp" hidden><button type="button" class="btn b" data-do="shot">儲存相機畫面</button></div><div class="row" style="margin:0"><button type="button" class="btn b" data-do="snap">拍照</button><button type="button" class="btn b" data-do="photo">選擇照片</button><a class="btn b" href="#find">改用輸入</a></div><input type="file" id="sf" accept="image/*" hidden aria-label="卡牌照片"><input type="file" id="sc" accept="image/*" capture="environment" hidden aria-label="拍攝卡牌"></div><div id="slog"></div></div>`},
 goals(){const g=goalList().filter(title),all=Object.keys(D).filter(k=>k.startsWith('s_')).flatMap(k=>Object.entries(D[k].c||{}).map(([n,r])=>({r,c:K[k.slice(2)+'~'+n]}))).filter(x=>x.c);
  const tot=all.reduce((a,x)=>a+(x.r.j||0)+(x.r.t||0),0),dif=all.filter(x=>x.r.j||x.r.t).length;
- return `<div class="w"><div class="stats"><span><b>${tot}</b>cards</span><span><b>${dif}</b>different</span><span><b>${all.filter(x=>x.r.w).length}</b>wanted</span></div>${dif&&!(Date.now()-D.prefs?.saved<30*864e5)?`<p class="s" id="bkn" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px">${bk()}<button type="button" class="btn b" data-do="backup">Save a backup</button></p>`:''}</div>`+g.map(x=>{const t=title(x),u=units(x),d=done(u);return `<a class="goal ${tint(x)}" href="#${x}"><div class="w"><div class="r"><div><h2>${esc(t.h)}</h2><small>${esc(t.s)}</small><small style="font-weight:500">${split(u)}</small></div><b class="n">${d}<i> / ${u.length}</i></b></div><div class="map" aria-hidden="true">${u.map(p=>`<i${p.some(has)?' class="h"':''}></i>`).join('')}</div></div></a>`}).join('')+
- `<div class="w" style="padding-top:20px"><p class="s">${g.length?'Each small pocket is one card. Open a goal and tap the cards you have to fill them.':ready?'No goals yet. Open a set or a Pokémon and choose “Track as a goal”.':'Loading your saved cards'}</p><div class="row"><a class="btn b" href="#sets">Browse sets</a><a class="btn b" href="#pokemon">Find a Pokémon</a></div></div>`},
+ return `<div class="w"><div class="stats"><span><b>${tot}</b>張卡</span><span><b>${dif}</b>種不同的卡</span><span><b>${all.filter(x=>x.r.w).length}</b>張想要</span></div>${dif&&!(Date.now()-D.prefs?.saved<30*864e5)?`<p class="s" id="bkn" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px">${bk()}<button type="button" class="btn b" data-do="backup">儲存備份</button></p>`:''}</div>`+g.map(x=>{const t=title(x),u=units(x),d=done(u);return `<a class="goal ${tint(x)}" href="#${x}"><div class="w"><div class="r"><div><h2>${esc(t.h)}</h2><small>${esc(t.s)}</small><small style="font-weight:500">${split(u)}</small></div><b class="n">${d}<i> / ${u.length}</i></b></div><div class="map" aria-hidden="true">${u.map(p=>`<i${p.some(has)?' class="h"':''}></i>`).join('')}</div></div></a>`}).join('')+
+ `<div class="w" style="padding-top:20px"><p class="s">${g.length?'每個小格代表一張卡。點進目標，再點你有的卡，就會填滿格子。':ready?'還沒有目標。打開一個系列或寶可夢，再點「設為目標」。':'正在載入你的收藏'}</p><div class="row"><a class="btn b" href="#sets">瀏覽系列</a><a class="btn b" href="#pokemon">尋找寶可夢</a></div></div>`},
 sets(){const q=(V.qs||'').toLowerCase(),l=sets.filter(s=>(s.id+' '+s.ja+' '+s.tw).toLowerCase().includes(q));let e='';
- return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>Sets</h1>${inp('qs','Set code or name, such as SV2a or 151','type="search" aria-label="Search sets"')}</div><div id="res">${l.map(s=>{const h=s.era!=e?`<h2 class="sec">${esc(ERA[e=s.era]||s.era)}</h2>`:'';return h+`<a class="li" href="#set-${esc(s.id)}" data-prog="set-${esc(s.id)}"><span><b>${esc(s.id)}</b> ${esc(sName(s))}${s.ja&&s.tw?`<br><span class="s">${esc(s.tw)}</span>`:!s.ja?'<br><span class="s">Chinese edition only</span>':''}</span><span class="p"><span class="pn"></span><i> / ${units('set-'+s.id).length}</i></span><span class="bar"><i></i></span></a>`}).join('')||'<p>No set matches that. You can add single cards by hand under More.</p>'}</div></div>`},
+ return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>系列</h1>${inp('qs','系列代號或名稱，例如 SV2a 或 151','type="search" aria-label="搜尋系列"')}</div><div id="res">${l.map(s=>{const h=s.era!=e?`<h2 class="sec">${esc(ERA[e=s.era]||s.era)}</h2>`:'';return h+`<a class="li" href="#set-${esc(s.id)}" data-prog="set-${esc(s.id)}"><span><b>${esc(s.id)}</b> ${esc(sName(s))}${s.ja&&s.tw?`<br><span class="s">${esc(s.tw)}</span>`:!s.ja?'<br><span class="s">只有中文版</span>':''}</span><span class="p"><span class="pn"></span><i> / ${units('set-'+s.id).length}</i></span><span class="bar"><i></i></span></a>`}).join('')||'<p>找不到這個系列。你可以在「更多」自行新增單張卡。</p>'}</div></div>`},
 pokemon(){const q=(V.qp||'').trim().toLowerCase();const l=(q?mons.filter(m=>(m.en+' '+m.ja+' '+m.tw).toLowerCase().includes(q)||m.id==q):mons.filter(m=>goalList().includes('mon-'+m.id)||(byDex[m.id]||[]).some(qty))).filter(m=>byDex[m.id]).slice(0,60);
- return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>Pokémon</h1>${inp('qp','Name in English, 中文 or 日本語','type="search" aria-label="Search Pokémon"')}</div><div id="res">${q?'':'<h2 class="sec">Ones you collect</h2>'}${l.map(m=>`<a class="li" href="#mon-${m.id}" data-prog="mon-${m.id}"><span><b>${esc(m.en)}</b> ${esc(m.tw)}<br><span class="s">${esc(m.ja)}</span></span><span class="p"><span class="pn"></span><i> / ${arts(m.id).length}</i></span><span class="bar"><i></i></span></a>`).join('')||'<p>'+(q?'No Pokémon matches that name.':'Search for a Pokémon to start.')+'</p>'}</div></div>`},
-wishlist(){const l=Object.values(K).filter(c=>rec(c).w);return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>Wishlist</h1><p class="s">${l.length?'Tap a card to see it, change it or take it off the list.':'Nothing here yet. On any set or Pokémon page, set “Tap for” to Want and tap the cards you are looking for.'}</p>${l.length?'<div><button type="button" class="btn b" data-do="copywish">Copy list</button></div>':''}</div><div class="grid">${l.map(c=>tile([c],1)).join('')}</div></div>`},
-more(){return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>More</h1></div>
- <h2>What counts as having a card</h2><p class="s" style="padding:4px 0 10px">Applies to every goal and progress bar. Card colours always show what you own: yellow for 日版, blue for 中文版, half and half for both.</p>${seg('count',[['any','Either'],['j','日版 only'],['t','中文版 only']],count())}
- <h2 class="sec" id="cfh">${editing?'Edit your card':'Add a card that is not listed'}</h2><p class="s">The card list has few sets from the ADV, Diamond & Pearl, Black & White and XY years (2003 to 2016). Add those cards here and they count toward their Pokémon.</p>
- <form id="cf"><label>Card name${inp('c_name','M赫拉克羅斯EX','required maxlength="80"')}</label><label>Pokémon it counts toward${inp('c_mon','Heracross, 赫拉克羅斯 or ヘラクロス','list="ml" maxlength="40"')}</label><datalist id="ml">${mons.map(m=>`<option value="${esc(m.en)}">${esc(m.tw)}</option>`).join('')}</datalist><label>Set${inp('c_set','XY3','maxlength="40"')}</label><label>Card number${inp('c_num','005/096','maxlength="20"')}</label><label${editing?' hidden':''}>I have it in<select id="c_l"><option value="j">日版</option><option value="t">中文版</option><option value="w">Not yet, add to wishlist</option></select></label><p id="cerr" role="alert" hidden></p><div class="row" style="margin:0"><button class="btn">${editing?'Save changes':'Add card'}</button>${editing?'<button type="button" class="btn b" data-do="noedit">Cancel</button>':''}</div></form>
- <h2 class="sec">Cards you added</h2><p class="s">${mine().length?'Tap a card to change its copies, edit it or delete it.':'Cards you add by hand will be listed here.'}</p>${mine().map(c=>`<button type="button" class="li" data-mine="${esc(c.key)}"><span><b>${esc(c.ja)}</b><br><span class="s">${esc([c.label,c.num,...['j','t'].filter(l=>rec(c)[l]).map(l=>LN[l]+' ×'+rec(c)[l]),rec(c).w&&'Wanted'].filter(Boolean).join(', '))}</span></span><span class="p">Open</span></button>`).join('')}
- <h2 class="sec">Card pictures</h2><p class="s" style="padding:4px 0 10px">Turn these off to use less mobile data.</p>${seg('pics',[['1','Show'],['0','Hide']],pics()?'1':'0')}
- <h2 class="sec">Use with another AI</h2><p class="s" style="padding:4px 0 10px">A plain text list of your cards, goals, missing cards and wishlist that ChatGPT, Gemini and others can read. It does not include your name or email.</p><div class="row" style="margin:0"><button type="button" class="btn b" data-do="aicopy">Copy text</button><button type="button" class="btn b" data-do="aifile">Save as text file</button></div>
- <h2 class="sec">Backup and restore</h2><p class="s" style="padding:4px 0 10px">A backup holds your cards, wishlist and goals. Restoring one replaces the counts of the cards in the file and leaves your other cards alone.</p><p id="bk" style="padding-bottom:10px;font-weight:500">${bk()}</p><div class="row" style="margin:0"><button type="button" class="btn b" data-do="backup">Save a backup</button><button type="button" class="btn b" data-do="restore">Restore a backup</button></div><input type="file" id="rf" accept=".json,application/json" hidden aria-label="Backup file">
- <h2 class="sec">Account</h2><p class="s" style="padding:4px 0 10px">Signed in as ${esc(me?.email||me?.displayName||'')}</p><button type="button" class="btn b" data-do="out">Sign out</button>
- <h2 class="sec">Delete my data</h2><p class="s" style="padding:4px 0 10px">Erases your cards, counts, wishlist, goals and settings from the database. It cannot be undone. You can still sign in afterwards and start with an empty binder.</p><button type="button" class="btn b" data-do="wipe" id="wp">Delete my data</button><div id="wq" hidden><p style="font-weight:500;padding-bottom:10px">Delete everything in your binder for good?</p><div class="row" style="margin:0"><button type="button" class="btn b" data-do="backup">Save a backup first</button><button type="button" class="btn" style="background:#b3261e;color:#fff" data-do="wipeyes">Yes, delete everything</button><button type="button" class="btn b" data-do="wipeno">Cancel</button></div></div>
- <h2 class="sec">About the card list</h2><p class="s" style="padding-bottom:20px">${sets.length} sets and ${cards.length.toLocaleString()} cards from the open <a href="https://github.com/tcgdex/cards-database">TCGdex database</a>, as of 22 December 2026. Pictures load from TCGdex and some cards have none. Japanese and Chinese SV-P promos have different numbers, so they are two separate sets. XY3, M7 and SGI were added on 1 January 2027 from Japanese shop and fan checklists. Where a newer Japanese picture is missing, the matching English card is shown, but only when the match is certain. Chinese names on Japanese-only entries are the official Pokémon names. Rarity codes for secret rares in some sets are worked out from their order in the set or taken from a Japanese card shop’s list. Artwork grouping is worked out from illustrator, stats and rarity, so a few cards may need correcting: open the card and choose “Count each print separately”. This is a fan-made tool, not an official Pokémon product.</p></div>`}
+ return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>寶可夢</h1>${inp('qp','中文、日文或英文名稱','type="search" aria-label="搜尋寶可夢"')}</div><div id="res">${q?'':'<h2 class="sec">你正在收集的</h2>'}${l.map(m=>`<a class="li" href="#mon-${m.id}" data-prog="mon-${m.id}"><span><b>${esc(m.tw)}</b><br><span class="s">${esc(m.ja+' '+m.en)}</span></span><span class="p"><span class="pn"></span><i> / ${arts(m.id).length}</i></span><span class="bar"><i></i></span></a>`).join('')||'<p>'+(q?'找不到這個名稱的寶可夢。':'先搜尋一隻寶可夢吧。')+'</p>'}</div></div>`},
+wishlist(){const l=Object.values(K).filter(c=>rec(c).w);return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>願望清單</h1><p class="s">${l.length?'點卡片可以查看、修改或移出清單。':'這裡還沒有卡。到任何系列或寶可夢頁面，把「點一下」改成「想要」，再點你想找的卡。'}</p>${l.length?'<div><button type="button" class="btn b" data-do="copywish">複製清單</button></div>':''}</div><div class="grid">${l.map(c=>tile([c],1)).join('')}</div></div>`},
+more(){return `<div class="w"><div class="tools" style="grid-template-columns:1fr"><h1>更多</h1></div>
+ <h2>怎樣才算有這張卡</h2><p class="s" style="padding:4px 0 10px">這會套用到所有目標和進度條。卡片顏色一律顯示你實際擁有的版本：黃色是日版，藍色是中文版，一半一半代表兩種都有。</p>${seg('count',[['any','都算'],['j','只算日版'],['t','只算中文版']],count())}
+ <h2 class="sec" id="cfh">${editing?'編輯你的卡':'新增清單裡沒有的卡'}</h2><p class="s">清單裡很少 2003 到 2016 年（ADV、鑽石&珍珠、黑&白、XY）的系列。你可以在這裡自行新增，這些卡會計入對應寶可夢的收藏。</p>
+ <form id="cf"><label>卡牌名稱${inp('c_name','M赫拉克羅斯EX','required maxlength="80"')}</label><label>計入哪隻寶可夢${inp('c_mon','赫拉克羅斯、ヘラクロス 或 Heracross','list="ml" maxlength="40"')}</label><datalist id="ml">${mons.map(m=>`<option value="${esc(m.tw)}">${esc(m.ja+' '+m.en)}</option>`).join('')}</datalist><label>系列${inp('c_set','XY3','maxlength="40"')}</label><label>卡牌編號${inp('c_num','005/096','maxlength="20"')}</label><label${editing?' hidden':''}>我有的版本<select id="c_l"><option value="j">日版</option><option value="t">中文版</option><option value="w">還沒有，加入願望清單</option></select></label><p id="cerr" role="alert" hidden></p><div class="row" style="margin:0"><button class="btn">${editing?'儲存變更':'新增卡牌'}</button>${editing?'<button type="button" class="btn b" data-do="noedit">取消</button>':''}</div></form>
+ <h2 class="sec">你新增的卡</h2><p class="s">${mine().length?'點卡片可以修改張數、編輯或刪除。':'你自行新增的卡會列在這裡。'}</p>${mine().map(c=>`<button type="button" class="li" data-mine="${esc(c.key)}"><span><b>${esc(c.ja)}</b><br><span class="s">${esc([c.label,c.num,...['j','t'].filter(l=>rec(c)[l]).map(l=>LN[l]+' ×'+rec(c)[l]),rec(c).w&&'想要'].filter(Boolean).join('、'))}</span></span><span class="p">查看</span></button>`).join('')}
+ <h2 class="sec">卡牌圖片</h2><p class="s" style="padding:4px 0 10px">隱藏圖片可以節省行動數據。</p>${seg('pics',[['1','顯示'],['0','隱藏']],pics()?'1':'0')}
+ <h2 class="sec">給其他 AI 使用</h2><p class="s" style="padding:4px 0 10px">一份純文字清單，包含你的卡牌、目標、缺少的卡和願望清單，ChatGPT、Gemini 等 AI 都能讀。裡面不會有你的姓名或電子郵件。</p><div class="row" style="margin:0"><button type="button" class="btn b" data-do="aicopy">複製文字</button><button type="button" class="btn b" data-do="aifile">存成文字檔</button></div>
+ <h2 class="sec">備份與還原</h2><p class="s" style="padding:4px 0 10px">備份包含你的卡牌、願望清單和目標。還原時，只會改回檔案裡有的卡，其他卡不受影響。</p><p id="bk" style="padding-bottom:10px;font-weight:500">${bk()}</p><div class="row" style="margin:0"><button type="button" class="btn b" data-do="backup">儲存備份</button><button type="button" class="btn b" data-do="restore">還原備份</button></div><input type="file" id="rf" accept=".json,application/json" hidden aria-label="備份檔">
+ <h2 class="sec">帳號</h2><p class="s" style="padding:4px 0 10px">目前登入：${esc(me?.email||me?.displayName||'')}</p><button type="button" class="btn b" data-do="out">登出</button>
+ <h2 class="sec">刪除我的資料</h2><p class="s" style="padding:4px 0 10px">從資料庫清除你的卡牌、張數、願望清單、目標和設定，而且無法復原。之後你仍然可以登入，從空的收藏冊重新開始。</p><button type="button" class="btn b" data-do="wipe" id="wp">刪除我的資料</button><div id="wq" hidden><p style="font-weight:500;padding-bottom:10px">確定要永久刪除收藏冊裡的所有資料嗎？</p><div class="row" style="margin:0"><button type="button" class="btn b" data-do="backup">先備份</button><button type="button" class="btn" style="background:#b3261e;color:#fff" data-do="wipeyes">確定，全部刪除</button><button type="button" class="btn b" data-do="wipeno">取消</button></div></div>
+ <h2 class="sec">關於卡牌清單</h2><p class="s" style="padding-bottom:20px">共 ${sets.length} 個系列、${cards.length.toLocaleString()} 張卡。資料大多來自開放的 <a href="https://github.com/tcgdex/cards-database">TCGdex 資料庫</a>（2026 年 12 月 22 日版本）。圖片由 TCGdex 提供，有些卡沒有圖片。日版和中文版的 SV-P 特典卡編號不同，所以分成兩個系列。XY3、M7 和 SGI 是 2027 年 1 月 1 日依日本卡店和玩家整理的清單加入的。較新的日版卡如果沒有圖片，會改用對應的英文版圖片，但只在確定是同一張時才顯示。只有日版的卡，中文名稱使用寶可夢的官方譯名。部分系列的高稀有度卡，稀有度是依編號順序推算，或參考日本卡店的清單。是否為相同插圖，是依繪師、數值和稀有度判斷，可能有少數錯誤；遇到時請打開那張卡，選「各版本分開計算」。這是粉絲自製的工具，不是寶可夢官方產品。</p></div>`}
 };
-const controls=p=>`<div class="tools"><div class="lab">Adding${seg('lang',[['j',LN.j],['t',LN.t]],lang())}</div><div class="lab">Tap for${seg('mode',[['have','Add'],['want','Want'],['info','Details']],ui.mode)}</div><div class="lab">Show${seg('show',[['all','All'],['miss','Missing'],['got','Have']],ui.show)}</div>${p?`<button type="button" class="btn b" data-preset="${esc(p)}">Filter by rarity, type and more</button>`:''}`;
+const controls=p=>`<div class="tools"><div class="lab">加入版本${seg('lang',[['j',LN.j],['t',LN.t]],lang())}</div><div class="lab">點一下${seg('mode',[['have','加入'],['want','想要'],['info','詳情']],ui.mode)}</div><div class="lab">顯示${seg('show',[['all','全部'],['miss','缺少'],['got','已有']],ui.show)}</div>${p?`<button type="button" class="btn b" data-preset="${esc(p)}">依稀有度、屬性等篩選</button>`:''}`;
 const showing=p=>ui.show=='all'||(ui.show=='got')==p.some(has);
-const track=g=>`<button type="button" class="btn" style="background:var(--on);color:#fff;margin-top:12px" data-goal="${esc(g)}">${goalList().includes(g)?'Stop tracking':'Track as a goal'}</button>`;
-const head=(g,back,h,s)=>`<div class="hd ${tint(g)}" data-prog="${esc(g)}"><div class="w"><a class="back" href="#${back}">Back to ${back=='sets'?'sets':'Pokémon'}</a><h1>${esc(h)}</h1><p class="s">${esc(s)}</p><p style="padding-top:14px"><span class="big"><span class="pn"></span><i> / ${units(g).length}</i></span></p><div class="bar"><i></i></div><b class="left"></b><div class="langs">${['j','t'].map(l=>`<span>${LN[l]} <b class="l${l}"></b> / ${units(g).length}</span>`).join('')}</div><p class="s">The total counts ${{any:'a card in either language',j:'日版 only',t:'中文版 only'}[count()]}. <a href="#more">Change</a></p>${track(g)}</div></div>`;
-function setView(id){const s=S[id],l=bySet[id],a=l.filter(inMain).map(c=>[c]),b=l.filter(c=>!inMain(c)).map(c=>[c]);const G=p=>p.filter(showing).map(x=>tile(x)).join('')||'<p style="grid-column:1/-1">None to show.</p>';
- return head('set-'+id,'sets',sName(s),[s.id,s.ja&&s.tw,s.date&&'released '+s.date].filter(Boolean).join(', '))+`<div class="w">${controls('set:'+id)}<p class="s" style="align-self:center">Tap a card once for each copy you have. Tap − to take one away.</p><form id="qa" class="two" style="padding:0">${inp('q_'+id,'Add by number: 1-9, 24, 103','aria-label="Add cards by number" autocomplete="off"')}<button class="btn">Add</button></form></div><h2>${s.off?'Main set':'All cards'}</h2><div class="grid">${G(a)}</div>${b.length?`<h2>Secret rares and extras</h2><p class="s">These do not count toward the set goal.</p><div class="grid">${G(b)}</div>`:''}</div>`}
-function monView(d){const m=M[d];return head('mon-'+d,'pokemon',m.en+' '+m.tw,m.ja+', counting each different artwork once')+`<div class="w">${controls('mon:'+d)}<a class="btn b" href="#more">Add a card that is not listed</a></div><div class="grid">${arts(d).filter(showing).map(p=>tile(p,1)).join('')||'<p style="grid-column:1/-1">None to show.</p>'}</div></div>`}
+const track=g=>`<button type="button" class="btn" style="background:var(--on);color:#fff;margin-top:12px" data-goal="${esc(g)}">${goalList().includes(g)?'取消目標':'設為目標'}</button>`;
+const head=(g,back,h,s)=>`<div class="hd ${tint(g)}" data-prog="${esc(g)}"><div class="w"><a class="back" href="#${back}">返回${back=='sets'?'系列':'寶可夢'}</a><h1>${esc(h)}</h1><p class="s">${esc(s)}</p><p style="padding-top:14px"><span class="big"><span class="pn"></span><i> / ${units(g).length}</i></span></p><div class="bar"><i></i></div><b class="left"></b><div class="langs">${['j','t'].map(l=>`<span>${LN[l]} <b class="l${l}"></b> / ${units(g).length}</span>`).join('')}</div><p class="s">目前總數${{any:'日版、中文版都算',j:'只算日版',t:'只算中文版'}[count()]}。<a href="#more">更改</a></p>${track(g)}</div></div>`;
+function setView(id){const s=S[id],l=bySet[id],a=l.filter(inMain).map(c=>[c]),b=l.filter(c=>!inMain(c)).map(c=>[c]);const G=p=>p.filter(showing).map(x=>tile(x)).join('')||'<p style="grid-column:1/-1">沒有可顯示的卡。</p>';
+ return head('set-'+id,'sets',sName(s),[s.id,s.ja&&s.tw,s.date&&s.date+' 發售'].filter(Boolean).join('，'))+`<div class="w">${controls('set:'+id)}<p class="s" style="align-self:center">有幾張就點幾下。點 − 減少一張。</p><form id="qa" class="two" style="padding:0">${inp('q_'+id,'用編號加入：1-9, 24, 103','aria-label="用編號加入卡牌" autocomplete="off"')}<button class="btn">加入</button></form></div><h2>${s.off?'主要卡牌':'所有卡牌'}</h2><div class="grid">${G(a)}</div>${b.length?`<h2>高稀有度卡與其他</h2><p class="s">這些不計入系列目標。</p><div class="grid">${G(b)}</div>`:''}</div>`}
+function monView(d){const m=M[d];return head('mon-'+d,'pokemon',m.tw,m.ja+' '+m.en+'，每種不同插圖算一張')+`<div class="w">${controls('mon:'+d)}<a class="btn b" href="#more">新增清單裡沒有的卡</a></div><div class="grid">${arts(d).filter(showing).map(p=>tile(p,1)).join('')||'<p style="grid-column:1/-1">沒有可顯示的卡。</p>'}</div></div>`}
 function render(){if(!cards.length||gated)return;const h=decodeURIComponent(location.hash.slice(1))||'goals';let html,tab=h;
  if(h.startsWith('set-')&&S[h.slice(4)]){html=setView(h.slice(4));tab='sets'}else if(h.startsWith('mon-')&&M[h.slice(4)]){html=monView(+h.slice(4));tab='pokemon'}else html=(V_[h]||V_[tab='goals'])();
  $('#v').innerHTML=html;$$('nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(tab=='scan')slog();paint()}
@@ -251,7 +251,7 @@ async function camOn(){try{
   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}});
   if(location.hash!='#scan')return camOff();
   const c=$('#cam');c.innerHTML='<video playsinline muted autoplay></video><div class="box"></div>';const v=c.firstChild;v.srcObject=stream;await v.play();await setZoom(1.8);scanOn=true;skip='';votes={};loop(v)
- }catch(e){camOff();say(e?.name=='NotAllowedError'?'The camera is blocked. Allow it for this site in your browser settings, or use a photo.':e?.name=='NotFoundError'||e?.name=='none'?'No camera is available here. Use a photo instead.':'The camera did not start. Try again, or use a photo.')}}
+ }catch(e){camOff();say(e?.name=='NotAllowedError'?'相機被封鎖了。請在瀏覽器設定中允許這個網站使用相機，或改用照片。':e?.name=='NotFoundError'||e?.name=='none'?'這裡沒有可用的相機。請改用照片。':'相機沒有啟動。請再試一次，或改用照片。')}}
 // Zoom with the camera itself where the browser allows it, since that keeps detail; enlarge the picture for the rest
 let Z=2;
 async function setZoom(n){const t=stream?.getVideoTracks()[0];if(!t)return;const cap=t.getCapabilities?.()||{};let got=1;
@@ -261,7 +261,7 @@ async function setZoom(n){const t=stream?.getVideoTracks()[0];if(!t)return;const
 function shot(){const v=$('#cam video');if(!v?.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`scan-view-${under(v).map(Math.round).join('-')}.jpg`;a.click()},'image/jpeg',.92)}
 // the part of the video that sits under the yellow box (video is shown cover-fitted and enlarged Z times)
 function under(v){const b=$('#cam .box').getBoundingClientRect(),c=$('#cam').getBoundingClientRect(),k=Math.max(c.width/v.videoWidth,c.height/v.videoHeight)*Z,cx=v.videoWidth/2,cy=v.videoHeight/2;return [cx+(b.left-c.left-c.width/2)/k,cy+(b.top-c.top-c.height/2)/k,b.width/k,b.height/k]}
-async function loop(v){say('Looking for a card number');let turn=-1,hit=false;
+async function loop(v){say('正在尋找卡牌編號');let turn=-1,hit=false;
  while(scanOn&&v.isConnected){if(found||document.hidden||!v.videoWidth){await new Promise(r=>setTimeout(r,200));continue}
   let f=null,bad='';try{if(!hit)turn++;f=await scanner.read(v,...under(v),sets,hasCard,[0,-5,0,5][turn%4],turn%3==2?[250,540]:[380,250],true);hit=!!f}catch(e){bad=e?.message||String(e)}
   if(!scanOn||!v.isConnected)break;if(found)continue;
@@ -275,54 +275,54 @@ async function loop(v){say('Looking for a card number');let turn=-1,hit=false;
    if(num!=skip&&v.l.length>(sure>.7?1:sure>.5?4:9)&&v.w>2.2&&v.w>rest*2.5){const c=v.l.filter(x=>x.code),n=l=>c.filter(x=>x.lang==l).length,top=c[0]||v.l[0];
     // no set code yet: keep looking a little longer before asking
     if(c.length||v.l.length>5){skip=num;votes={};tries=0;show({...top,lang:n('j')>2*n('t')?'j':n('t')>2*n('j')?'t':null})}}}
-  if(bad)say('The reader stopped with an error: '+bad.slice(0,120));else if(tries&&tries%14==0){$('#shelp').hidden=tries<28;say(['Not reading yet. Move the phone back a little if the print looks blurry.','Still looking. Tilt a shiny card so no glare covers the number.','Still not reading. Try “Take a photo”, which often focuses better.'][Math.min(2,tries/14-1)])}
+  if(bad)say('讀取時發生錯誤：'+bad.slice(0,120));else if(tries&&tries%14==0){$('#shelp').hidden=tries<28;say(['還沒讀到。如果字看起來模糊，請把手機拿遠一點。','還在尋找。如果是閃卡，請稍微傾斜，別讓反光蓋住編號。','還是讀不到。試試「拍照」，通常對焦會比較清楚。'][Math.min(2,tries/14-1)])}
   await new Promise(r=>setTimeout(r,12))}
  if(stream&&!v.isConnected)camOff()}
 // read the same spot several times with small shifts and keep the answer that comes up most clearly
-async function vote(im,[x,y,w,h],t,f){const all=[f];say('Checking the number');for(const [dx,dy,z,a] of [[.02,.03,.94,1.5],[-.02,.05,1.05,-1.5],[.03,-.04,.88,0],[0,.08,1.12,2.5],[.05,0,.82,-2.5],[-.04,-.05,1,0]]){const g=await scanner.read(im,x+(dx+(1-z)/2)*w,y+(dy+(1-z)/2)*h,w*z,h*z,sets,hasCard,t+a,[380,250]);if(g)all.push(g);
+async function vote(im,[x,y,w,h],t,f){const all=[f];say('正在確認編號');for(const [dx,dy,z,a] of [[.02,.03,.94,1.5],[-.02,.05,1.05,-1.5],[.03,-.04,.88,0],[0,.08,1.12,2.5],[.05,0,.82,-2.5],[-.04,-.05,1,0]]){const g=await scanner.read(im,x+(dx+(1-z)/2)*w,y+(dy+(1-z)/2)*h,w*z,h*z,sets,hasCard,t+a,[380,250]);if(g)all.push(g);
   // three clear readings that all agree are enough
   if(all.length>2&&all.every(g=>g.n==f.n&&g.total==f.total&&g.lang==f.lang&&g.code&&g.lang))break}
  const sum={};for(const g of all)(sum[g.n+'/'+g.total]??=[]).push(g);const best=Object.values(sum).sort((a,b)=>b.reduce((u,v)=>u+v.q,0)-a.reduce((u,v)=>u+v.q,0))[0];
  // the language needs a clear majority too
  const code=best.filter(g=>g.code),l=l=>code.filter(g=>g.lang==l).length,top=code[0]||best[0];return {...top,lang:l('j')>2*l('t')?'j':l('t')>2*l('j')?'t':null}}
-async function photo(file){say('Reading your photo');found=null;try{const im=await createImageBitmap(file),W=im.width,H=im.height;let f=null;
+async function photo(file){say('正在讀取照片');found=null;try{const im=await createImageBitmap(file),W=im.width,H=im.height;let f=null;
   // the bottom-left corner of a whole card first, then the middle for close-ups, then everywhere
   for(const t of [0,-5,5]){for(const [x,y,w,h] of [[0,.84,.62,.16],[.1,.35,.8,.3],[0,.7,.7,.2],[0,.55,.6,.2],[0,.4,.6,.2],[0,.25,.6,.25],[.3,.7,.7,.3],[.3,.45,.7,.25],[0,0,1,.5],[0,.5,1,.5]]){f=await scanner.read(im,x*W,y*H,w*W,h*H,sets,hasCard,t,t?[380,250]:[380,250,540]);if(f){f=await vote(im,[x*W,y*H,w*W,h*H],t,f);break}}if(f)break}
-  f?show(f):say('No card number could be read. Take a closer, sharper photo of the bottom-left corner.')}catch{say('That photo could not be opened. Try another one.')}}
+  f?show(f):say('讀不到卡牌編號。請靠近一點，把左下角拍清楚。')}catch{say('無法開啟這張照片。請換一張。')}}
 // when only the set code can be read, it may be a basic energy card: offer the list without interrupting
 let enSet='',enN=0;
-function energyBtn(id){const e=$('#sen');if(e&&e.dataset.id!=id){e.dataset.id=id;e.hidden=false;e.innerHTML=`<button type="button" class="btn b" data-sen="${esc(id)}">Is this an energy card from ${esc(id)}?</button>`}}
-function energyList(id){found={n:'',total:'',sets:[id],lang:null,code:''};const d=$('#sdlg');d.innerHTML=`<h2>Which energy is it?</h2>${scanner.ENERGY.map(e=>K[id+'~'+e]).filter(Boolean).map(c=>`<button type="button" class="li" data-scard="${esc(c.key)}"><span><b>${esc(c.n)}</b> ${esc(c.ja||c.tw)}</span></button>`).join('')}<div class="row"><button type="button" class="btn b" data-do="snext">None of these</button></div>`;if(!d.open)d.showModal()}
+function energyBtn(id){const e=$('#sen');if(e&&e.dataset.id!=id){e.dataset.id=id;e.hidden=false;e.innerHTML=`<button type="button" class="btn b" data-sen="${esc(id)}">這是 ${esc(id)} 的能量卡嗎？</button>`}}
+function energyList(id){found={n:'',total:'',sets:[id],lang:null,code:''};const d=$('#sdlg');d.innerHTML=`<h2>是哪一種能量？</h2>${scanner.ENERGY.map(e=>K[id+'~'+e]).filter(Boolean).map(c=>`<button type="button" class="li" data-scard="${esc(c.key)}"><span><b>${esc(c.n)}</b> ${esc(c.ja||c.tw)}</span></button>`).join('')}<div class="row"><button type="button" class="btn b" data-do="snext">都不是</button></div>`;if(!d.open)d.showModal()}
 // jumps to a screen that shows the card and asks whether to add it
 function show(f){found=f;say('');const d=$('#sdlg'),open=h=>{d.innerHTML=h;d.scrollTop=0;if(!d.open)d.showModal()};
- if(f.sets.length>1)return open(`<h2>Which set is it?</h2><p class="s">The number ${esc(f.n+'/'+f.total)} was read, but not the set code. Compare the name with your card.</p>${f.sets.map(s=>{const c=K[s+'~'+f.n];return `<button type="button" class="li" data-sset="${esc(s)}"><span><b>${esc(s)}</b> ${esc(c.ja||c.tw)}<br><span class="s">${esc(tw(c))}</span></span></button>`}).join('')}<div class="row"><button type="button" class="btn b" data-do="snext">None of these</button></div>`);
+ if(f.sets.length>1)return open(`<h2>是哪一個系列？</h2><p class="s">已讀到編號 ${esc(f.n+'/'+f.total)}，但沒讀到系列代號。請對照卡片上的名稱。</p>${f.sets.map(s=>{const c=K[s+'~'+f.n];return `<button type="button" class="li" data-sset="${esc(s)}"><span><b>${esc(s)}</b> ${esc(c.ja||c.tw)}<br><span class="s">${esc(tw(c))}</span></span></button>`}).join('')}<div class="row"><button type="button" class="btn b" data-do="snext">都不是</button></div>`);
  const c=K[f.sets[0]+'~'+f.n],have=['j','t'].filter(l=>rec(c)[l]);
- const how=f.lang=='t'?`Read as 中文版, from the F in “${f.code}”.`:f.lang=='j'?`Read as 日版, because the code “${f.code}” has no F after it.`:'The language could not be read. Choose the one on your card.';
- const again=l=>rec(c)[l]?`, copy ${rec(c)[l]+1} (重複)`:'',b=(l,main)=>`<button type="button" class="btn${main?'':' b'}" data-sadd="${l}">Add ${LN[l]}${again(l)}</button>`,o=f.lang=='t'?['t','j']:['j','t'];
- open(`${pic(c,'high','class="pic"')}<h1>${esc(c.ja||c.tw)}</h1><p>${esc([c.ja&&tw(c),c.d.map(d=>M[d]?.en).join(' & ')].filter(Boolean).join(', '))}</p><p style="margin-top:8px"><b>${esc(setName(c)+' '+no(c))}</b> ${esc(sName(S[c.s]))}</p><p class="s">${esc([[c.rc,c.r].filter((x,i,a)=>x&&a.indexOf(x)==i).join(', '),c.ty.map(t=>t+' '+(TYPE[t]?.[0]||'')).join(' and '),c.i&&'Illustrated by '+c.i].filter(Boolean).join('. '))}</p><p class="big2${have.length?' rep':''}">${have.length?'You already have '+have.map(l=>LN[l]+' ×'+rec(c)[l]).join(' and ')+'.':'You do not have this card yet.'}</p><p class="s" style="margin-top:10px">${esc(how)}</p><div class="add">${b(o[0],f.lang)}${b(o[1])}<button type="button" class="btn b" data-do="snext">Not this card</button></div>`)}
-function next(t){enN=0;const e=$('#sen');if(e){e.hidden=true;delete e.dataset.id}found=null;tries=0;votes={};const d=$('#sdlg');if(d.open)d.close();say(t||(scanOn?'Looking for a card number':''))}
-function sadd(l){const c=K[found.sets[0]+'~'+found.n],o=old(c),n=Math.min(999,o[l]+1);put(c,{[l]:n,w:0});log.unshift({c,l,n});slog();next((c.ja||c.tw)+' '+LN[l]+(n>1?` added. You now have ${n}, so it counts as 重複.`:' added.')+(scanOn?' Show the next card.':''))}
-function slog(){const e=$('#slog');if(e)e.innerHTML=log.length?`<h2 class="sec">Added this time: ${log.length}</h2>${log.slice(0,30).map((x,i)=>`<div class="li"><span>${esc(x.c.ja||x.c.tw)} ${LN[x.l]}<br><span class="s">${esc(setName(x.c)+' '+no(x.c))}${x.n>1?`, copy ${x.n}, 重複`:''}</span></span><button type="button" class="btn b" data-sundo="${i}">Undo</button></div>`).join('')}`:''}
+ const how=f.lang=='t'?`判斷為中文版，因為代號「${f.code}」裡有 F。`:f.lang=='j'?`判斷為日版，因為代號「${f.code}」後面沒有 F。`:'無法判斷語言。請選擇你手上的版本。';
+ const again=l=>rec(c)[l]?`，第 ${rec(c)[l]+1} 張（重複）`:'',b=(l,main)=>`<button type="button" class="btn${main?'':' b'}" data-sadd="${l}">加入${LN[l]}${again(l)}</button>`,o=f.lang=='t'?['t','j']:['j','t'];
+ open(`${pic(c,'high','class="pic"')}<h1>${esc(c.ja||c.tw)}</h1><p>${esc([c.ja&&tw(c),c.d.map(d=>M[d]?.en).join(' & ')].filter(Boolean).join('、'))}</p><p style="margin-top:8px"><b>${esc(setName(c)+' '+no(c))}</b> ${esc(sName(S[c.s]))}</p><p class="s">${esc([c.rc||c.r,c.ty.map(t=>TYPE[t]?.[0]||t).join('、'),c.i&&'繪師：'+c.i].filter(Boolean).join('｜'))}</p><p class="big2${have.length?' rep':''}">${have.length?'你已經有'+have.map(l=>LN[l]+' ×'+rec(c)[l]).join('、')+'。':'你還沒有這張卡。'}</p><p class="s" style="margin-top:10px">${esc(how)}</p><div class="add">${b(o[0],f.lang)}${b(o[1])}<button type="button" class="btn b" data-do="snext">不是這張</button></div>`)}
+function next(t){enN=0;const e=$('#sen');if(e){e.hidden=true;delete e.dataset.id}found=null;tries=0;votes={};const d=$('#sdlg');if(d.open)d.close();say(t||(scanOn?'正在尋找卡牌編號':''))}
+function sadd(l){const c=K[found.sets[0]+'~'+found.n],o=old(c),n=Math.min(999,o[l]+1);put(c,{[l]:n,w:0});log.unshift({c,l,n});slog();next((c.ja||c.tw)+' '+LN[l]+(n>1?` 已加入。現在有 ${n} 張，算重複。`:' 已加入。')+(scanOn?'請放下一張卡。':''))}
+function slog(){const e=$('#slog');if(e)e.innerHTML=log.length?`<h2 class="sec">這次加入：${log.length}</h2>${log.slice(0,30).map((x,i)=>`<div class="li"><span>${esc(x.c.ja||x.c.tw)} ${LN[x.l]}<br><span class="s">${esc(setName(x.c)+' '+no(x.c))}${x.n>1?`，第 ${x.n} 張，重複`:''}</span></span><button type="button" class="btn b" data-sundo="${i}">復原</button></div>`).join('')}`:''}
 addEventListener('hashchange',()=>{if(location.hash!='#scan'){camOff();found=null;if($('#sdlg').open)$('#sdlg').close()}});
 $('#sdlg').addEventListener('cancel',e=>{e.preventDefault();next()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream){camOff();const c=$('#cam');if(c)c.innerHTML='<button type="button" class="btn" data-do="camon">Start camera</button>'}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream){camOff();const c=$('#cam');if(c)c.innerHTML='<button type="button" class="btn" data-do="camon">開啟相機</button>'}});
 
 /* ---------- actions ---------- */
 let tt;function toast(t,undo){const e=$('#toast');e.hidden=false;e.firstChild.textContent=t;const b=e.lastChild;b.hidden=!undo;b.onclick=()=>{undo();e.hidden=true};clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,5000)}
 const old=c=>({j:0,t:0,w:0,...rec(c)});
 function tap(p){if(ui.mode=='info'||/^#(wishlist|find)$/.test(location.hash)||(p.length>1&&ui.mode=='have'))return sheet(p);const c=p[0],o=old(c),back=()=>put(c,o),nm=(c.ja||c.tw)+' '+no(c);
- if(ui.mode=='want'){const on=p.some(x=>rec(x).w);const os=p.map(old);on?p.forEach(x=>rec(x).w&&put(x,{w:0})):put(c,{w:1});return toast(nm+(on?' off your wishlist':' on your wishlist'),()=>p.forEach((x,i)=>put(x,os[i])))}
- const l=lang(),n=Math.min(999,o[l]+1);put(c,{[l]:n,w:0});toast(nm+' '+LN[l]+(n>1?', you have '+n:' added'),back)}
-function less(c){const o=old(c),l=lang(),n=Math.max(0,o[l]-1);put(c,{[l]:n});toast((c.ja||c.tw)+' '+no(c)+' '+LN[l]+(n?', you have '+n:' removed'),()=>put(c,o))}
+ if(ui.mode=='want'){const on=p.some(x=>rec(x).w);const os=p.map(old);on?p.forEach(x=>rec(x).w&&put(x,{w:0})):put(c,{w:1});return toast(nm+(on?' 已移出願望清單':' 已加入願望清單'),()=>p.forEach((x,i)=>put(x,os[i])))}
+ const l=lang(),n=Math.min(999,o[l]+1);put(c,{[l]:n,w:0});toast(nm+' '+LN[l]+(n>1?'，共 '+n+' 張':' 已加入'),back)}
+function less(c){const o=old(c),l=lang(),n=Math.max(0,o[l]-1);put(c,{[l]:n});toast((c.ja||c.tw)+' '+no(c)+' '+LN[l]+(n?'，剩 '+n+' 張':' 已移除'),()=>put(c,o))}
 let open=[];
 function sheet(p){open=p;const c=p[0],split=D.prefs?.split?.[c.a.replace('~','-')],multi=(byArt[c.a]||[]).length>1;
- $('#dlg').innerHTML=`${pic(c,'high','class="pic"')}<p class="s" id="ennote" style="text-align:center;margin:-6px 0 12px" hidden>English edition shown.</p>${pics()&&c.s!='custom'?`<div class="row" style="margin:0 0 14px;justify-content:center">${left(c).length?`<button type="button" class="btn b" data-bad="${esc(c.key)}">Wrong picture</button>`:''}${Object.values(D.prefs?.bad?.[c.key]||{}).some(Boolean)?`<button type="button" class="btn b" data-good="${esc(c.key)}">Reset picture</button>`:''}${EN[c.key]?`<button type="button" class="btn b" data-enset="${esc(c.s)}">${useEn(c.s)?'Use Japanese pictures':'Use English pictures'} for all of ${esc(c.s)}</button>`:''}</div>`:''}<h2>${esc(c.ja||c.tw)}</h2><p>${esc([c.ja&&tw(c),c.d.map(d=>M[d]?.en).join(' & ')].filter(Boolean).join(', '))}</p><p class="s">${esc([[c.rc,c.r].filter((x,i,a)=>x&&a.indexOf(x)==i).join(', '),c.ty.map(t=>t+' '+(TYPE[t]?.[0]||'')).join(' and '),c.i&&'Illustrated by '+c.i].filter(Boolean).join('. '))}</p><div style="margin-top:12px">${p.map(x=>`<div class="print"><b>${esc(setName(x)+' '+no(x))}</b>${['j','t'].map(l=>`<div class="step"><span>${LN[l]}</span><button type="button" data-q="${esc(x.key)}|${l}|-1" aria-label="One fewer ${LN[l]}">−</button><span data-n="${esc(x.key)}|${l}">${rec(x)[l]||0}</span><button type="button" data-q="${esc(x.key)}|${l}|1" aria-label="One more ${LN[l]}">+</button></div>`).join('')}<div class="row" style="margin:0"><button type="button" class="btn b" data-w="${esc(x.key)}">${rec(x).w?'Remove from wishlist':'Add to wishlist'}</button><a class="btn b" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent([x.s=='custom'?x.label:x.s,no(x),x.ja||x.tw,x.ja?'ポケモンカード':'寶可夢卡牌'].join(' '))}">See picture</a>${shop(x)?`<a class="btn b" target="_blank" rel="noopener" href="${esc(shop(x))}">Check 日版 price</a>`:''}${x.s=='custom'?`<button type="button" class="btn b" data-edit="${esc(x.n)}">Edit card</button><button type="button" class="btn b" data-del="${esc(x.n)}">Delete card</button>`:''}</div></div>`).join('')}</div>${multi?`<div class="print"><p class="s">${split?'Prints of this artwork are counted one by one.':'These prints appear to share one artwork, so having any of them counts.'}</p><button type="button" class="btn b" data-split="${esc(c.a.replace('~','-'))}">${split?'Count as one artwork':'Count each print separately'}</button></div>`:''}<div class="row"><button type="button" class="btn" data-do="close">Done</button></div>`;
+ $('#dlg').innerHTML=`${pic(c,'high','class="pic"')}<p class="s" id="ennote" style="text-align:center;margin:-6px 0 12px" hidden>顯示的是英文版圖片。</p>${pics()&&c.s!='custom'?`<div class="row" style="margin:0 0 14px;justify-content:center">${left(c).length?`<button type="button" class="btn b" data-bad="${esc(c.key)}">圖片錯誤</button>`:''}${Object.values(D.prefs?.bad?.[c.key]||{}).some(Boolean)?`<button type="button" class="btn b" data-good="${esc(c.key)}">重設圖片</button>`:''}${EN[c.key]?`<button type="button" class="btn b" data-enset="${esc(c.s)}">${esc(c.s)} 全部改用${useEn(c.s)?'日版':'英文版'}圖片</button>`:''}</div>`:''}<h2>${esc(c.ja||c.tw)}</h2><p>${esc([c.ja&&tw(c),c.d.map(d=>M[d]?.en).join(' & ')].filter(Boolean).join('、'))}</p><p class="s">${esc([c.rc||c.r,c.ty.map(t=>TYPE[t]?.[0]||t).join('、'),c.i&&'繪師：'+c.i].filter(Boolean).join('｜'))}</p><div style="margin-top:12px">${p.map(x=>`<div class="print"><b>${esc(setName(x)+' '+no(x))}</b>${['j','t'].map(l=>`<div class="step"><span>${LN[l]}</span><button type="button" data-q="${esc(x.key)}|${l}|-1" aria-label="${LN[l]}減少一張">−</button><span data-n="${esc(x.key)}|${l}">${rec(x)[l]||0}</span><button type="button" data-q="${esc(x.key)}|${l}|1" aria-label="${LN[l]}增加一張">+</button></div>`).join('')}<div class="row" style="margin:0"><button type="button" class="btn b" data-w="${esc(x.key)}">${rec(x).w?'移出願望清單':'加入願望清單'}</button><a class="btn b" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent([x.s=='custom'?x.label:x.s,no(x),x.ja||x.tw,x.ja?'ポケモンカード':'寶可夢卡牌'].join(' '))}">查看圖片</a>${shop(x)?`<a class="btn b" target="_blank" rel="noopener" href="${esc(shop(x))}">查詢日版價格</a>`:''}${x.s=='custom'?`<button type="button" class="btn b" data-edit="${esc(x.n)}">編輯卡牌</button><button type="button" class="btn b" data-del="${esc(x.n)}">刪除卡牌</button>`:''}</div></div>`).join('')}</div>${multi?`<div class="print"><p class="s">${split?'這個插圖的各個版本分開計算。':'這些版本看起來是相同插圖，有其中一張就算收集到。'}</p><button type="button" class="btn b" data-split="${esc(c.a.replace('~','-'))}">${split?'合併成一種插圖計算':'各版本分開計算'}</button></div>`:''}<div class="row"><button type="button" class="btn" data-do="close">完成</button></div>`;
  if(!$('#dlg').open)$('#dlg').showModal()}
-async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch{toast('Copying is blocked here')}}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('已複製')}catch{toast('這裡無法複製')}}
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(e.target.id=='dlg')return $('#dlg').close();if(!t)return;const d=t.dataset;
  if(t.parentNode?.dataset?.chips){const l=F[t.parentNode.dataset.chips],i=l.indexOf(d.v);i<0?l.push(d.v):l.splice(i,1);t.setAttribute('aria-pressed',i<0);return refind()}
  if(d.do=='fclear'||d.do=='fmon'){if(d.do=='fmon')F.mon=0;else F=structuredClone(F0);return d.do=='fmon'?refind():render()}
- if(d.do=='camon')return camOn();if(d.do=='photo')return $('#sf').click();if(d.do=='snap'){camOff();$('#cam').innerHTML='<button type="button" class="btn" data-do="camon">Start camera</button>';return $('#sc').click()}if(d.do=='shot')return shot();if(d.do=='snext')return next();
+ if(d.do=='camon')return camOn();if(d.do=='photo')return $('#sf').click();if(d.do=='snap'){camOff();$('#cam').innerHTML='<button type="button" class="btn" data-do="camon">開啟相機</button>';return $('#sc').click()}if(d.do=='shot')return shot();if(d.do=='snext')return next();
  if(d.sset){found={...found,sets:[d.sset]};return show(found)}if(d.sen)return energyList(d.sen);if(d.scard){const c=K[d.scard];return show({n:c.n,total:'',sets:[c.s],lang:null,code:''})}if(d.sadd)return found&&sadd(d.sadd);
  if(d.sundo){const x=log.splice(+d.sundo,1)[0];put(x.c,{[x.l]:Math.max(0,(rec(x.c)[x.l]||0)-1)});slog();return}
  if(d.do=='fshow'){fopen=$('.flt').open=false;$('#res').scrollIntoView();return}
@@ -331,55 +331,55 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(e.
  if(d.preset){const [k,v]=d.preset.split(':');F=structuredClone(F0);F[k]=k=='mon'?+v:v;V.qc='';fopen=true;limit=60;location.hash='find';return}
  if(d.p)tap(prints(t));
  else if(d.m)less(K[d.m]);
- else if(d.bad){const i=$('#dlg .pic'),u=i?i.src.split('/')[3]:left(K[d.bad])[0].split('/')[3];save('prefs',{bad:{[d.bad]:{[u]:1}}});sheet(open);if(!left(K[d.bad]).length)toast('No other picture for this card')}
+ else if(d.bad){const i=$('#dlg .pic'),u=i?i.src.split('/')[3]:left(K[d.bad])[0].split('/')[3];save('prefs',{bad:{[d.bad]:{[u]:1}}});sheet(open);if(!left(K[d.bad]).length)toast('這張卡沒有其他圖片')}
  else if(d.good){save('prefs',{bad:{[d.good]:{ja:0,'zh-tw':0,en:0}}});sheet(open)}
- else if(d.enset){save('prefs',{enset:{[d.enset]:useEn(d.enset)?0:1}});sheet(open);toast('Pictures changed for '+d.enset)}
+ else if(d.enset){save('prefs',{enset:{[d.enset]:useEn(d.enset)?0:1}});sheet(open);toast('已更換 '+d.enset+' 的圖片')}
  else if(t.parentNode?.dataset?.seg){const k=t.parentNode.dataset.seg,y=scrollY;if(k=='own'||k=='lng'){F[k]=d.v;for(const b of t.parentNode.children)b.setAttribute('aria-pressed',b==t);return refind()}if(k=='count'||k=='lang')save('prefs',{[k]:d.v});else if(k=='pics'){save('prefs',{pics:+d.v})}else ui[k]=d.v;
   if(k=='show'){render();scrollTo(0,y)}else{for(const b of t.parentNode.children)b.setAttribute('aria-pressed',b==t);paint()}}
- else if(d.goal){save('goals',{g:{[d.goal]:goalList().includes(d.goal)?0:Date.now()}});t.textContent=goalList().includes(d.goal)?'Stop tracking':'Track as a goal'}
- else if(d.q){const [k,l,n]=d.q.split('|'),c=K[k],v=Math.max(0,Math.min(999,(rec(c)[l]||0)+ +n));put(c,{[l]:v,...(n>0?{w:0}:{})});document.querySelector(`[data-n="${CSS.escape(k+'|'+l)}"]`).textContent=v;const w=document.querySelector(`[data-w="${CSS.escape(k)}"]`);w.textContent=rec(c).w?'Remove from wishlist':'Add to wishlist'}
- else if(d.w){const c=K[d.w];put(c,{w:rec(c).w?0:1});t.textContent=rec(c).w?'Remove from wishlist':'Add to wishlist'}
+ else if(d.goal){save('goals',{g:{[d.goal]:goalList().includes(d.goal)?0:Date.now()}});t.textContent=goalList().includes(d.goal)?'取消目標':'設為目標'}
+ else if(d.q){const [k,l,n]=d.q.split('|'),c=K[k],v=Math.max(0,Math.min(999,(rec(c)[l]||0)+ +n));put(c,{[l]:v,...(n>0?{w:0}:{})});document.querySelector(`[data-n="${CSS.escape(k+'|'+l)}"]`).textContent=v;const w=document.querySelector(`[data-w="${CSS.escape(k)}"]`);w.textContent=rec(c).w?'移出願望清單':'加入願望清單'}
+ else if(d.w){const c=K[d.w];put(c,{w:rec(c).w?0:1});t.textContent=rec(c).w?'移出願望清單':'加入願望清單'}
  else if(d.split){save('prefs',{split:{[d.split]:D.prefs?.split?.[d.split]?0:1}});$('#dlg').close()}
- else if(d.del){const id=d.del,c=K['custom~'+id];put(c,{j:0,t:0,w:0});save('custom',{c:{[id]:{x:1}}});custom();$('#dlg').close();if(editing==id)editing='';if(location.hash=='#more')render();toast('Card deleted')}
+ else if(d.del){const id=d.del,c=K['custom~'+id];put(c,{j:0,t:0,w:0});save('custom',{c:{[id]:{x:1}}});custom();$('#dlg').close();if(editing==id)editing='';if(location.hash=='#more')render();toast('已刪除卡牌')}
  else if(d.mine)sheet([K[d.mine]]);
- else if(d.edit){const c=K['custom~'+d.edit];editing=d.edit;V.c_name=c.ja;V.c_mon=M[c.d[0]]?.en||'';V.c_set=c.label;V.c_num=c.num;$('#dlg').close();if(location.hash!='#more')location.hash='more';setTimeout(()=>{render();$('#cfh').scrollIntoView()},60)}
+ else if(d.edit){const c=K['custom~'+d.edit];editing=d.edit;V.c_name=c.ja;V.c_mon=M[c.d[0]]?.tw||'';V.c_set=c.label;V.c_num=c.num;$('#dlg').close();if(location.hash!='#more')location.hash='more';setTimeout(()=>{render();$('#cfh').scrollIntoView()},60)}
  else if(d.do=='noedit'){stopEdit();render();$('#cfh').scrollIntoView()}
  else if(d.do=='close')$('#dlg').close();
  else if(d.do=='copywish')copy(Object.values(K).filter(c=>rec(c).w).map(c=>[setName(c),no(c),c.ja||c.tw,c.ja?tw(c):''].filter(Boolean).join(' ')).join('\n'));
- else if(d.do=='aicopy')copy(aiText());else if(d.do=='aifile')file('my-pokemon-cards.txt',aiText(),'text/plain');else if(d.do=='backup'){save('prefs',{saved:Date.now()});$('#bkn')?.remove();if($('#bk'))$('#bk').textContent=bk();file('card-binder-backup-'+new Date().toLocaleDateString('sv')+'.json',JSON.stringify({app:'card-binder',docs:D}),'application/json')}else if(d.do=='restore')$('#rf').click();else if(d.do=='in')signIn();else if(d.do=='wipe'||d.do=='wipeno'){$('#wp').hidden=d.do=='wipe';$('#wq').hidden=d.do!='wipe'}else if(d.do=='wipeyes')wipe(t);else if(d.do=='out'){Object.keys(pend).forEach(flush);t.disabled=true;Promise.race([store.signOut(),new Promise((_,n)=>setTimeout(n,8000))]).then(()=>location.reload(),()=>{t.disabled=false;toast('Not signed out: some changes are still waiting to save')})}});
+ else if(d.do=='aicopy')copy(aiText());else if(d.do=='aifile')file('my-pokemon-cards.txt',aiText(),'text/plain');else if(d.do=='backup'){save('prefs',{saved:Date.now()});$('#bkn')?.remove();if($('#bk'))$('#bk').textContent=bk();file('card-binder-backup-'+new Date().toLocaleDateString('sv')+'.json',JSON.stringify({app:'card-binder',docs:D}),'application/json')}else if(d.do=='restore')$('#rf').click();else if(d.do=='in')signIn();else if(d.do=='wipe'||d.do=='wipeno'){$('#wp').hidden=d.do=='wipe';$('#wq').hidden=d.do!='wipe'}else if(d.do=='wipeyes')wipe(t);else if(d.do=='out'){Object.keys(pend).forEach(flush);t.disabled=true;Promise.race([store.signOut(),new Promise((_,n)=>setTimeout(n,8000))]).then(()=>location.reload(),()=>{t.disabled=false;toast('還沒登出：有些變更尚未儲存')})}});
 $('#dlg').addEventListener('close',()=>{const y=scrollY;render();scrollTo(0,y)});
 // a self-explaining text export: another AI should not need anything else to understand it
-function aiText(){const line=c=>[setName(c)+' '+no(c),c.ja,tw(c),c.d.map(d=>M[d]?.en).join(' & '),c.rc||c.r,c.ty.join('/')].filter(Boolean).join(' | '),o=owned(),w=Object.values(K).filter(c=>rec(c).w);
+function aiText(){const line=c=>[setName(c)+' '+no(c),c.ja,tw(c),c.d.map(d=>M[d]?.en).join(' & '),c.rc||c.r,c.ty.map(t=>TYPE[t]?.[0]||t).join('/')].filter(Boolean).join(' | '),o=owned(),w=Object.values(K).filter(c=>rec(c).w);
  const by={};for(const c of o)(by[c.s]??=[]).push(c);
- return ['# My Pokémon card collection','Exported '+new Date().toLocaleDateString('sv')+' from my own card tracker.','',
- 'How to read this: each card line is set code and number | Japanese name | Traditional Chinese name | English Pokémon name | rarity code | energy type. Empty parts are left out. JP = copies I own in Japanese (日版). TC = copies I own in Traditional Chinese (中文版).','',
- '## Summary',`Total copies: ${o.reduce((a,c)=>a+qty(c),0)}`,`Different cards: ${o.length}`,
- `A card counts toward goals if I own it in: ${{any:'either language',j:'Japanese only',t:'Traditional Chinese only'}[count()]}`,'',
- '## Goals',...goalList().filter(title).flatMap(g=>{const u=units(g),t=title(g),x=u.filter(p=>!p.some(has));return [`### ${t.h} (${t.s})`,`Have ${u.length-x.length} of ${u.length}. Missing ${x.length}${x.length?':':'.'}`,...x.map(p=>'- '+line(p[0])+(p.length>1?' | same artwork also printed as '+p.slice(1).map(c=>setName(c)+' '+no(c)).join(', '):'')),'']}),
- '## Cards I own',...Object.entries(by).flatMap(([s,l])=>['### '+(S[s]?[s,S[s].ja,S[s].tw].filter(Boolean).join(' | '):'Cards I added by hand'),...l.map(c=>'- '+line(c)+['j','t'].filter(k=>rec(c)[k]).map(k=>` | ${k=='j'?'JP':'TC'} ${rec(c)[k]}`).join('')),'']),
- '## Wishlist',...(w.length?w.map(c=>'- '+line(c)):['Empty.'])].join('\n')}
+ return ['# 我的寶可夢卡牌收藏','匯出日期：'+new Date().toLocaleDateString('sv')+'（來自我自己的卡牌收藏 App）','',
+ '閱讀方式：每行卡牌依序是 系列代號和編號 | 日文名稱 | 繁體中文名稱 | 寶可夢英文名稱 | 稀有度代號 | 屬性。沒有資料的部分會省略。「日版 2」代表我有 2 張日文版，「中文版 1」代表我有 1 張繁體中文版。如果同一張卡同時出現在「我有的卡」和「願望清單」，代表我已經有了。','',
+ '## 摘要',`總張數：${o.reduce((a,c)=>a+qty(c),0)}`,`不同的卡：${o.length}`,
+ `計入目標的版本：${{any:'日版、中文版都算',j:'只算日版',t:'只算中文版'}[count()]}`,'',
+ '## 目標',...goalList().filter(title).flatMap(g=>{const u=units(g),t=title(g),x=u.filter(p=>!p.some(has));return [`### ${t.h}（${t.s}）`,`已有 ${u.length-x.length} / ${u.length}，缺少 ${x.length} 張${x.length?'：':'。'}`,...x.map(p=>'- '+line(p[0])+(p.length>1?' | 相同插圖的其他版本：'+p.slice(1).map(c=>setName(c)+' '+no(c)).join('、'):'')),'']}),
+ '## 我有的卡',...Object.entries(by).flatMap(([s,l])=>['### '+(S[s]?[s,S[s].ja,S[s].tw].filter(Boolean).join(' | '):'我自行新增的卡'),...l.map(c=>'- '+line(c)+['j','t'].filter(k=>rec(c)[k]).map(k=>` | ${LN[k]} ${rec(c)[k]}`).join('')),'']),
+ '## 願望清單',...(w.length?w.map(c=>'- '+line(c)):['目前是空的。'])].join('\n')}
 function stopEdit(){editing='';for(const k of ['name','mon','set','num'])V['c_'+k]=''}
-async function wipe(b){if(!ready||!navigator.onLine)return toast('Connect to the internet first, then try again');
+async function wipe(b){if(!ready||!navigator.onLine)return toast('請先連上網路，再試一次');
  b.disabled=true;clearTimeout(timer);for(const k in pend)delete pend[k];
  try{await Promise.race([col.wipe(),new Promise((_,n)=>setTimeout(n,15000))]);location.hash='goals';location.reload()}
- catch{b.disabled=false;toast('Not everything was deleted. Check your connection and try again')}}
+ catch{b.disabled=false;toast('沒有全部刪除。請檢查網路連線，再試一次')}}
 function file(n,t,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 const okDoc=k=>/^(goals|prefs|custom|s_[\w.+-]+)$/.test(k);
 document.addEventListener('change',async e=>{if(e.target.id!='rf'||!e.target.files[0])return;
  try{const j=JSON.parse(await e.target.files[0].text());if(j.app!='card-binder'||!j.docs||typeof j.docs!='object')throw 0;
   const l=Object.entries(j.docs).filter(([k,v])=>okDoc(k)&&v&&typeof v=='object'&&!Array.isArray(v));let n=0;for(const [k,v] of l){save(k,v);if(k.startsWith('s_'))n+=Object.values(v.c||{}).filter(x=>x.j||x.t).length}
-  custom();render();toast(n+' cards restored')}catch{toast('That file is not a Card binder backup')}})
+  custom();render();toast('已還原 '+n+' 種卡')}catch{toast('這個檔案不是卡牌收藏冊的備份')}})
 document.addEventListener('submit',e=>{e.preventDefault();
  if(e.target.id=='qa'){const i=e.target.querySelector('input'),id=i.id.slice(2),l=lang(),bad=[],hit=[];
   for(const w of i.value.split(/[\s,，、]+/).filter(Boolean)){const m=w.match(/^(\d{1,3})(?:[-~～](\d{1,3}))?(?:\/\d+)?$/);const names=m?Array.from({length:Math.max(1,(m[2]||m[1])-m[1]+1)},(_,k)=>String(+m[1]+k).padStart(3,'0')):[w.toUpperCase()];for(const n of names)K[id+'~'+n]?hit.push(K[id+'~'+n]):bad.push(n)}
   const u=[...new Set(hit)].filter(c=>!rec(c)[l]),o=u.map(old);if(u.length)save('s_'+id,{c:Object.fromEntries(u.map(c=>[c.n,{[l]:1,w:0}]))});
   if(!bad.length)i.value=V[i.id]='';else i.value=V[i.id]=bad.join(', ');
-  toast(`${u.length} added in ${LN[l]}`+(hit.length>u.length?`, ${new Set(hit).size-u.length} already there`:'')+(bad.length?`. Not in this set: ${bad.slice(0,4).join(', ')}${bad.length>4?' and more':''}`:''),u.length&&(()=>save('s_'+id,{c:Object.fromEntries(u.map((c,k)=>[c.n,o[k]]))})))}
+  toast(`${LN[l]}加入 ${u.length} 張`+(hit.length>u.length?`，${new Set(hit).size-u.length} 張原本就有`:'')+(bad.length?`。這個系列沒有：${bad.slice(0,4).join('、')}${bad.length>4?' 等':''}`:''),u.length&&(()=>save('s_'+id,{c:Object.fromEntries(u.map((c,k)=>[c.n,o[k]]))})))}
  if(e.target.id=='cf'){const g=k=>$('#c_'+k).value.trim(),mn=g('mon').toLowerCase(),m=mn&&mons.find(m=>[m.en,m.ja,m.tw].some(n=>n.toLowerCase()==mn)),er=$('#cerr');
-  if(mn&&!m){er.hidden=false;er.textContent='No Pokémon is called “'+g('mon')+'”. Check the spelling or leave it empty.';return}
-  if(editing){const c=K['custom~'+editing];if(c){save('custom',{c:{[editing]:{name:g('name'),set:g('set'),num:g('num'),dex:m?m.id:0}}});custom()}stopEdit();render();$('#cfh').scrollIntoView();toast('Changes saved');return}
+  if(mn&&!m){er.hidden=false;er.textContent='找不到「'+g('mon')+'」這隻寶可夢。請檢查名稱，或留空。';return}
+  if(editing){const c=K['custom~'+editing];if(c){save('custom',{c:{[editing]:{name:g('name'),set:g('set'),num:g('num'),dex:m?m.id:0}}});custom()}stopEdit();render();$('#cfh').scrollIntoView();toast('已儲存變更');return}
   const id='c'+Date.now().toString(36);save('custom',{c:{[id]:{name:g('name'),set:g('set'),num:g('num'),dex:m?m.id:0}}});custom();put(K['custom~'+id],{[g('l')]:1});
-  for(const k of ['name','set','num'])V['c_'+k]='';const n=g('name');render();toast(n+' added')}});
+  for(const k of ['name','set','num'])V['c_'+k]='';const n=g('name');render();toast(n+' 已新增')}});
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('flt'))fopen=e.target.open},true);
 document.addEventListener('change',e=>{if(/^s[fc]$/.test(e.target.id)&&e.target.files[0]){photo(e.target.files[0]);e.target.value='';return}const k=e.target.dataset?.f;if(k){F[k]=e.target.value;refind()}});
 document.addEventListener('input',e=>{if(e.target.id)V[e.target.id]=e.target.value;if(e.target.id=='qc')return refind();if(/^q[sp]$/.test(e.target.id)){const x=document.createElement('div');x.innerHTML=V_[{qs:'sets',qp:'pokemon'}[e.target.id]]();$('#res').innerHTML=x.querySelector('#res').innerHTML;paint()}});
@@ -388,16 +388,16 @@ addEventListener('hashchange',()=>{if($('#dlg').open)$('#dlg').close();render();
 /* ---------- start ---------- */
 async function start(){if(cards.length)return render();
  try{const get=async(f,cb)=>{const r=await fetch(f);if(!r.ok)throw 0;if(!cb)return r.json();const rd=r.body.getReader(),b=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;b.push(value);cb(n+=value.length)}return JSON.parse(await new Blob(b).text())};
-  const [e,s,p,c]=await Promise.all([get('pictures.json').catch(()=>[]),get('sets.json'),get('pokemon.json'),get('cards.json',n=>{const e=$('#load');if(e)e.textContent='Loading the card list, '+(n/1e6).toFixed(1)+' MB'})]);
+  const [e,s,p,c]=await Promise.all([get('pictures.json').catch(()=>[]),get('sets.json'),get('pokemon.json'),get('cards.json',n=>{const e=$('#load');if(e)e.textContent='正在載入卡牌清單，'+(n/1e6).toFixed(1)+' MB'})]);
   EN=Object.fromEntries(e);sets=s;for(const x of s)S[x.id]=x;mons=p.map(([id,ja,tw,en])=>({id,ja,tw,en}));for(const m of mons)M[m.id]=m;
   // newest sets first for Pokémon pages, card order kept inside a set
   const by={};for(const r of c)(by[r[0]]??=[]).push(r);for(const x of s)for(const r of by[x.id]||[])add({s:r[0],n:r[1],ja:r[2],tw:r[3],d:r[4],r:r[5],i:r[6],k:r[7],a:r[8]||r[0]+'-'+r[1],rc:r[9]||'',ty:r[10]?r[10].split(','):[],kd:r[11]||'',st:r[12]||'',rg:r[13]||''});cards=c;
   custom();render();
- }catch(e){console.error(e);$('#v').innerHTML='<div class="w" style="padding-top:30px"><h1>The card list did not load</h1><p>Check your connection and open the binder again.</p></div>'}}
+ }catch(e){console.error(e);$('#v').innerHTML='<div class="w" style="padding-top:30px"><h1>卡牌清單沒有載入</h1><p>請檢查網路連線，再重新開啟收藏冊。</p></div>'}}
 const gate=(h,p,b='')=>{gated=true;$('nav').hidden=true;$$('header a').forEach(a=>a.hidden=true);$('#v').innerHTML=`<div class="goal c0" style="min-height:calc(100dvh - 52px);margin-bottom:-84px"><div class="w" style="padding-top:8dvh"><h1>${h}</h1><p style="margin:12px 0 22px;max-width:34em">${p}</p>${b}<p id="serr" role="alert" style="margin-top:14px"></p><div class="map" style="margin-top:34px;max-width:420px;grid-template-columns:repeat(12,1fr);gap:5px">${Array.from({length:60},(_,i)=>`<i${i*7%60<22?' class="h"':''}></i>`).join('')}</div></div></div>`};
-async function signIn(){try{await store.signIn()}catch(e){const m={'auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site and try again.','auth/unauthorized-domain':'This address is not allowed to sign in yet. Add it in Firebase (README, step 6).','auth/operation-not-allowed':'Google sign-in is not switched on in Firebase yet (README, step 2).','auth/popup-closed-by-user':'','auth/cancelled-popup-request':''}[e?.code];$('#serr').textContent=m??'Sign-in did not work. Check your connection and try again.'}}
-if(!store.configured)gate('Almost there','This site still needs your Firebase details. Follow step 3 in the README to fill in firebase-config.js.');
-else store.init(u=>{if(!u)return gate('Every card you own, and the ones still missing','Sign in to open your binder on any phone or computer.','<button type="button" class="btn" data-do="in">Sign in with Google</button>');
- me=u;gated=false;$('nav').hidden=false;$$('header a').forEach(a=>a.hidden=false);$('#v').innerHTML='<div class="w" style="padding-top:30px"><h1>Opening your binder</h1><p class="s" id="load">Loading the card list</p></div>';start().then(()=>connect(u.uid))}).catch(()=>gate('The binder could not start','Check your connection and reload the page.'));
+async function signIn(){try{await store.signIn()}catch(e){const m={'auth/popup-blocked':'瀏覽器封鎖了 Google 登入視窗。請允許這個網站的彈出式視窗，再試一次。','auth/unauthorized-domain':'這個網址還不能登入。請在 Firebase 加入它（README 步驟 6）。','auth/operation-not-allowed':'Firebase 還沒開啟 Google 登入（README 步驟 2）。','auth/popup-closed-by-user':'','auth/cancelled-popup-request':''}[e?.code];$('#serr').textContent=m??'登入失敗。請檢查網路連線，再試一次。'}}
+if(!store.configured)gate('快完成了','這個網站還需要你的 Firebase 資料。請依照 README 步驟 3 填寫 firebase-config.js。');
+else store.init(u=>{if(!u)return gate('有哪些卡，還缺哪些','登入後，用任何手機或電腦都能打開你的收藏冊。','<button type="button" class="btn" data-do="in">使用 Google 登入</button>');
+ me=u;gated=false;$('nav').hidden=false;$$('header a').forEach(a=>a.hidden=false);$('#v').innerHTML='<div class="w" style="padding-top:30px"><h1>正在開啟收藏冊</h1><p class="s" id="load">正在載入卡牌清單</p></div>';start().then(()=>connect(u.uid))}).catch(()=>gate('收藏冊無法啟動','請檢查網路連線，再重新整理頁面。'));
 }
 </script></body></html>
