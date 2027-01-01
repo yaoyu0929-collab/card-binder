@@ -169,7 +169,7 @@ function paint(){
 }
 /* ---------- card search: every word must match the number, set, name, illustrator or rarity ---------- */
 const norm=t=>String(t??'').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt()+96));
-const hay=c=>c.hay??=norm([c.s,c.label,c.num,S[c.s]?.ja,S[c.s]?.tw,c.ja,c.tw,...c.d.flatMap(d=>[M[d]?.en,M[d]?.ja,M[d]?.tw]),c.i,c.r,c.rc].join(' '));
+const hay=c=>c.hay??=norm([c.s,c.s!='custom'&&!/^\d/.test(c.n)?c.n:'',c.label,c.num,S[c.s]?.ja,S[c.s]?.tw,c.ja,c.tw,...c.d.flatMap(d=>[M[d]?.en,M[d]?.ja,M[d]?.tw]),c.i,c.r,c.rc].join(' '));
 const RCODE=/^(AR|SAR|SR|UR|MUR|HR|RR|RRR|CHR|CSR|SSR|BWR|FUR|MA|ACE)$/;
 function find(q){const caps=new Set(q.split(/[\s,、]+/).filter(t=>RCODE.test(t)).map(t=>t.toLowerCase()));const w=norm(q).replace(/\s*\/\s*/g,'/').split(/[\s,、]+/).filter(Boolean).flatMap(t=>{const m=t.match(/^(.+)-(\d{1,3})$/);return m&&sets.some(s=>s.id.toLowerCase()==m[1])?[m[1],m[2]]:[t]});if(!w.length)return [];const out=[];
  for(const c of Object.values(K)){let sc=0;const ok=w.every(t=>{if(caps.has(t))return c.rc.toLowerCase()==t;const m=t.match(/^#?(\d{1,3})(?:\/(\d+))?$/);
@@ -298,7 +298,7 @@ function show(f){found=f;say('');const d=$('#sdlg'),open=h=>{d.innerHTML=h;d.scr
  // without the set code the number alone can belong to a set that is not in the list, so the user confirms it
  if(f.sets.length>1||!f.code&&!f.ok&&/^\d+$/.test(f.total))return open(`<h2>${f.sets.length>1?'是哪一個系列？':'是這張卡嗎？'}</h2><p class="s">${f.code?`代號 ${esc(f.code)} 有兩個系列，編號相同。`:`已讀到編號 ${esc(f.n+'/'+f.total)}，但沒讀到系列代號。`}請對照卡片上的名稱。如果不符合，這張卡可能不在清單裡，可以到「更多」自行新增。</p>${f.sets.map(s=>{const c=K[s+'~'+f.n];return `<button type="button" class="li" data-sset="${esc(s)}"><span><b>${esc(s)}</b> ${esc(c.ja||c.tw)}<br><span class="s">${esc(tw(c))}</span></span></button>`}).join('')}<div class="row"><button type="button" class="btn b" data-do="snext">都不是</button></div>`);
  const c=K[f.sets[0]+'~'+f.n],have=['j','t'].filter(l=>rec(c)[l]);
- const how=f.lang=='t'?`判斷為中文版，因為代號「${f.code}」裡有 F。`:f.lang=='j'?`判斷為日版，因為代號「${f.code}」後面沒有 F。`:'無法判斷語言。請選擇你手上的版本。';
+ const how=f.lang=='t'?`判斷為中文版，因為代號「${f.code}」裡有 F。`:f.lang=='j'?`判斷為日版，因為代號「${f.code.replace(/F$/,'')}」後面沒有 F。`:'無法判斷語言。請選擇你手上的版本。';
  const again=l=>rec(c)[l]?`，第 ${rec(c)[l]+1} 張（重複）`:'',b=(l,main)=>`<button type="button" class="btn${main?'':' b'}" data-sadd="${l}">加入${LN[l]}${again(l)}</button>`,o=f.lang=='t'?['t','j']:['j','t'];
  open(`${pic(c,'high','class="pic"')}<h1>${esc(c.ja||c.tw)}</h1><p>${esc([c.ja&&tw(c),c.d.map(d=>M[d]?.en).join(' & ')].filter(Boolean).join('、'))}</p><p style="margin-top:8px"><b>${esc(setName(c)+' '+no(c))}</b> ${esc(sName(S[c.s]))}</p><p class="s">${esc([c.rc||c.r,c.ty.map(t=>TYPE[t]?.[0]||t).join('、'),c.i&&'繪師：'+c.i].filter(Boolean).join('｜'))}</p><p class="big2${have.length?' rep':''}">${have.length?'你已經有'+have.map(l=>LN[l]+' ×'+rec(c)[l]).join('、')+'。':'你還沒有這張卡。'}</p><p class="s" style="margin-top:10px">${esc(how)}</p><div class="add">${b(o[0],f.lang)}${b(o[1])}<button type="button" class="btn b" data-do="snext">不是這張</button></div>`)}
 function next(t){enN=0;const e=$('#sen');if(e){e.hidden=true;delete e.dataset.id}found=null;tries=0;votes={};const d=$('#sdlg');if(d.open)d.close();say(t||(scanOn?'正在尋找卡牌編號':''))}
